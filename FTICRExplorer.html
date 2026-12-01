@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#184c36">
+  <title>FT-ICR · Transient and isobar resolution</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172721;
+      --muted: #53635b;
+      --rule: #d4dfd8;
+      --grid: #e8eeea;
+      --green: #257a4a;
+      --green-dark: #184c36;
+      --green-light: #eaf4ee;
+      --q: #694d9b;
+      --k: #9b5626;
+      --radius: 5px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #f5f7f5;
+      font: 15px/1.5 Arial, Helvetica, sans-serif;
+    }
+    a { color: var(--green-dark); text-underline-offset: 3px; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .course-bar { background: var(--green-dark); color: #fff; }
+    .course-bar > div, main { width: min(1200px, calc(100% - 56px)); margin-inline: auto; }
+    .course-bar > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      min-height: 43px;
+      font-size: 13px;
+    }
+    .course-bar a { color: #fff; }
+    main { padding: 24px 0 40px; }
+    .heading { margin-bottom: 19px; }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: clamp(27px, 4vw, 40px); line-height: 1.13; letter-spacing: -.035em; }
+    h2 { font-size: 17px; line-height: 1.3; }
+    .heading p { margin-top: 7px; color: var(--muted); max-width: 70ch; }
+    .instrument { background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); }
+    .control-deck {
+      padding: 13px 19px;
+      border-bottom: 1px solid var(--rule);
+      background: #f1f5f2;
+      display: grid;
+      grid-template-columns: minmax(235px, 1fr) auto minmax(295px, 1fr);
+      column-gap: 22px;
+      row-gap: 12px;
+      align-items: center;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .range-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .range-heading label { font-weight: 700; }
+    output, .numeric, .axis-label { font-variant-numeric: tabular-nums; }
+    #duration-value { color: var(--green-dark); font-weight: 700; white-space: nowrap; }
+    input[type=range] { width: 100%; margin: 1px 0 0; height: 26px; display: block; accent-color: var(--green); }
+    .presets, .switch { display: flex; gap: 3px; align-items: center; }
+    .switch { padding: 2px; border: 1px solid var(--rule); border-radius: var(--radius); background: #f5f7f5; }
+    .subtle-button, .switch button {
+      padding: 6px 9px;
+      min-height: 36px;
+      border-radius: 3px;
+      line-height: 1.15;
+      background: #fff;
+      border: 1px solid var(--rule);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .switch button { background: transparent; border-color: transparent; }
+    button[aria-pressed=true] {
+      background: var(--green-light);
+      border-color: #84b69a;
+      color: var(--green-dark);
+    }
+    @media (hover:hover) {
+      .subtle-button:hover, .switch button:hover { border-color: var(--green); }
+    }
+    .readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+    .readouts div { padding-left: 11px; border-left: 1px solid var(--rule); }
+    .readouts dt { font-size: 12px; color: var(--muted); line-height: 1.25; }
+    .readouts dd { font-size: 16px; color: var(--ink); font-weight: 700; margin: 2px 0 0; }
+    .workspace { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(0, 2.05fr); }
+    .cell-panel { min-width: 0; padding: 18px 17px; border-right: 1px solid var(--rule); }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+    .field { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .cell-figure { margin-top: 12px; }
+    .cell-figure svg { width: 100%; height: auto; display: block; max-height: 247px; }
+    .schematic text { font-family: Arial, Helvetica, sans-serif; fill: var(--ink); font-size: 12px; }
+    .schematic .muted { fill: var(--muted); }
+    .credit { color: #6b7770; font-size: 11px; margin-left: auto; text-align: right; }
+    .cell-figure figcaption { display: flex; gap: 10px; align-items: baseline; font-size: 12px; color: var(--muted); }
+    .stage-controls { margin-top: 12px; }
+    .stage-controls .switch { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .stage-controls .switch button { padding-inline: 4px; }
+    .stage-copy { min-height: 68px; margin-top: 10px; font-size: 13px; }
+    #play { width: 116px; }
+    .ion-list {
+      border-top: 1px solid var(--rule);
+      padding: 12px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(205px, 1fr);
+      column-gap: 16px;
+      align-items: start;
+    }
+    .ion-list h2 { margin-bottom: 3px; font-size: 15px; }
+    .ion-list p { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
+    th, td { padding: 4px 0; vertical-align: baseline; }
+    thead th { color: var(--muted); font-weight: 400; font-size: 12px; }
+    td:last-child, thead th:last-child { text-align: right; }
+    tbody th { font-weight: normal; }
+    .ion-q { color: var(--q); }
+    .ion-k { color: var(--k); }
+    .charts, .chart { min-width: 0; }
+    .chart { padding: 15px 18px 9px; }
+    .chart + .chart { border-top: 1px solid var(--rule); }
+    .chart figcaption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+    .caption-text { color: var(--muted); font-size: 12px; }
+    .trace-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+    .trace-panel h3 { font-size: 13px; margin: 0; }
+    .trace-panel p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .current-key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; font-size: 12px; }
+    .current-key span::before { content: ''; display: inline-block; width: 14px; border-top: 2px solid; margin: 0 4px 3px 0; }
+    .current-key .ion-q::before { border-top-style: dashed; }
+    .current-key .sum { color: var(--green-dark); }
+    .plot { width: 100%; display: block; overflow: visible; }
+    .plot text { font: 12px Arial, Helvetica, sans-serif; fill: var(--muted); }
+    .plot .peak-label { font-weight: 700; }
+    .chart-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+    .overlay { display: flex; gap: 5px; align-items: center; font-size: 13px; min-height: 36px; }
+    .overlay input { width: 16px; height: 16px; accent-color: var(--green); }
+    #spectrum-status { font-size: 13px; }
+    #spectrum-status strong { color: var(--green-dark); }
+    details { margin-top: 16px; color: var(--muted); font-size: 13px; }
+    summary { color: var(--green-dark); cursor: pointer; width: fit-content; }
+    details p { margin-top: 6px; max-width: 95ch; }
+    @media (max-width: 950px) {
+      .control-deck { grid-template-columns: 1fr auto; }
+      .readouts { grid-column: 1 / -1; }
+      .readouts div:first-child { padding-left: 0; border-left: 0; }
+    }
+    @media (max-width: 760px) {
+      .course-bar > div, main { width: calc(100% - 24px); }
+      main { padding-top: 17px; }
+      .workspace { grid-template-columns: 1fr; }
+      .cell-panel { border-right: 0; border-top: 1px solid var(--rule); grid-row: 2; }
+      .cell-figure { max-width: 370px; margin-inline: auto; }
+      .stage-copy { min-height: 0; margin-bottom: 9px; }
+    }
+    @media (min-width: 761px) and (max-width: 930px), (max-width: 570px) {
+      .trace-pair { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 495px) {
+      .control-deck { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 11px; }
+      .chart, .cell-panel { padding-inline: 11px; }
+      .ion-list { grid-template-columns: minmax(0, 1fr); padding-inline: 11px; }
+      .readouts dd { font-size: 14px; }
+      .readouts div { padding-left: 7px; }
+      .subtle-button, .switch button { min-height: 40px; }
+      .chart-tools { column-gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="course-bar"><div><span><strong>CHEM 4400H</strong> · Mass Spectrometry</span><a href="Lecture19.html">Lecture 19</a></div></header>
+  <main>
+    <header class="heading">
+      <h1>FT-ICR and isobar separation</h1>
+      <p>Record the ion signal for longer to see two nearly identical masses emerge from one broad peak.</p>
+    </header>
+    <section class="instrument" aria-label="FT-ICR simulator">
+      <div class="control-deck">
+        <div>
+          <div class="range-heading"><label for="duration">Transient duration</label><output id="duration-value" for="duration">0.25 s</output></div>
+          <input type="range" id="duration" min="0.15" max="3" step="0.05" value="0.25">
+        </div>
+        <div class="presets" role="group" aria-label="Transient duration presets">
+          <button type="button" class="subtle-button" data-duration="0.25" aria-pressed="true">0.25 s</button>
+          <button type="button" class="subtle-button" data-duration="1.25" aria-pressed="false">1.25 s</button>
+          <button type="button" class="subtle-button" data-duration="2.50" aria-pressed="false">2.50 s</button>
+        </div>
+        <dl class="readouts">
+          <div><dt>Frequency gap</dt><dd class="numeric" id="frequency-gap"></dd></div>
+          <div><dt>Single peak FWHM</dt><dd class="numeric" id="width"></dd></div>
+          <div><dt>Resolving power</dt><dd class="numeric" id="resolving-power"></dd></div>
+        </dl>
+      </div>
+      <div class="workspace">
+        <section class="cell-panel" aria-labelledby="cell-title">
+          <div class="section-heading"><h2 id="cell-title">ICR cell</h2><span class="field"><i>B</i> = 9.4 T</span></div>
+          <figure class="cell-figure">
+            <svg class="schematic" id="cell" viewBox="0 0 339 224" role="img" aria-label="End view of the ICR cell with two circles for Q ions and two squares for K ions. The positive ions orbit clockwise in a magnetic field pointing out of the page.">
+              <defs>
+                <marker id="arrow" viewBox="0 0 8 8" refX="6.7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#61736a" stroke-width="1.25"/>
+                </marker>
+              </defs>
+              <rect x="80" y="28" width="178" height="165" rx="24" fill="#f4f7f5" stroke="#d6e0da"/>
+              <circle cx="169" cy="111" r="58" fill="#fff" stroke="#acbdb3" stroke-dasharray="3 4"/>
+              <circle id="initial-orbit" cx="169" cy="111" r="10.5" fill="none" stroke="#acbdb3" stroke-dasharray="2 3" visibility="hidden"/>
+              <path d="M210 70 A58 58 0 0 1 224 92" fill="none" stroke="#61736a" stroke-width="1.4" marker-end="url(#arrow)"/>
+              <g id="excite-plates" fill="#dce6e0" stroke="#80988a">
+                <rect x="122" y="23" width="94" height="10" rx="2"/>
+                <rect x="122" y="188" width="94" height="10" rx="2"/>
+              </g>
+              <g id="detect-plates" fill="#dce6e0" stroke="#80988a">
+                <rect id="left-plate" x="75" y="65" width="10" height="92" rx="2"/>
+                <rect id="right-plate" x="253" y="65" width="10" height="92" rx="2"/>
+              </g>
+              <path d="M119 28 H105 L96 15 H47 M75 132 H37 V152 M263 132 H301 V152" fill="none" stroke="#92a49a"/>
+              <text class="muted" x="44" y="13" text-anchor="end">RF</text>
+              <text id="excitation-state" class="muted" x="333" y="13" text-anchor="end"></text>
+              <text class="muted" x="37" y="165" text-anchor="middle">Detect</text>
+              <text class="muted" x="301" y="165" text-anchor="middle">Detect</text>
+              <g fill="none" stroke="#61736a">
+                <circle cx="82" cy="213" r="6"/>
+                <circle cx="82" cy="213" r="1.7" fill="#61736a"/>
+              </g>
+              <text class="muted" x="94" y="217">Magnetic field out of the page</text>
+              <g fill="#694d9b" stroke="#fff" stroke-width="1.5">
+                <circle id="ion-q-1" r="6.5" transform="translate(203 63)"/>
+                <circle id="ion-q-2" r="6.5" transform="translate(217 77)"/>
+              </g>
+              <g fill="#9b5626" stroke="#fff" stroke-width="1.5">
+                <rect id="ion-k-1" x="-5.5" y="-5.5" width="11" height="11" rx="1.3" transform="translate(121 77)"/>
+                <rect id="ion-k-2" x="-5.5" y="-5.5" width="11" height="11" rx="1.3" transform="translate(135 63)"/>
+              </g>
+            </svg>
+            <figcaption>End view · motion exaggerated <span class="credit">PolygonCyber</span></figcaption>
+          </figure>
+          <div class="stage-controls">
+            <div class="switch" role="group" aria-label="Acquisition step">
+              <button type="button" data-stage="excite" aria-pressed="false">1&nbsp; Excite</button>
+              <button type="button" data-stage="detect" aria-pressed="true">2&nbsp; Detect</button>
+              <button type="button" data-stage="transform" aria-pressed="false">3&nbsp; Transform</button>
+            </div>
+            <p class="stage-copy" id="stage-copy" aria-live="polite"></p>
+            <button type="button" class="subtle-button" id="play" aria-pressed="false">Play motion</button>
+          </div>
+        </section>
+        <div class="charts">
+          <figure class="chart" aria-labelledby="trace-title">
+            <div class="section-heading">
+              <h2 id="trace-title">Image current transient</h2>
+              <div class="chart-tools">
+                <span id="zoom-label" class="field">Zoom to</span>
+                <div class="switch" role="group" aria-labelledby="zoom-label">
+                  <button type="button" data-zoom="add" aria-pressed="true">Reinforcement</button>
+                  <button type="button" data-zoom="cancel" aria-pressed="false">Cancellation</button>
+                </div>
+              </div>
+            </div>
+            <div class="trace-pair">
+              <div class="trace-panel">
+                <h3 id="envelope-title">Beat envelope</h3>
+                <svg id="trace" class="plot" role="img" aria-labelledby="envelope-title" aria-describedby="trace-description"></svg>
+                <p id="trace-description"></p>
+              </div>
+              <div class="trace-panel">
+                <h3 id="current-title">Detector current at the marked point</h3>
+                <svg id="current-trace" class="plot" role="img" aria-labelledby="current-title" aria-describedby="zoom-description"></svg>
+                <div class="current-key"><span class="ion-q">Q contribution</span><span class="ion-k">K contribution</span><span class="sum">Sum</span></div>
+                <p id="zoom-description" aria-live="polite"></p>
+              </div>
+            </div>
+            <figcaption><span class="caption-text" id="carrier-note"></span><span class="credit">PolygonCyber</span></figcaption>
+          </figure>
+          <figure class="chart" aria-labelledby="spectrum-title">
+            <div class="section-heading">
+              <h2 id="spectrum-title">Fourier spectrum</h2>
+              <div class="chart-tools">
+                <div class="switch" role="group" aria-label="Spectrum horizontal axis">
+                  <button type="button" data-axis="mass" aria-pressed="true"><i>m/z</i></button>
+                  <button type="button" data-axis="frequency" aria-pressed="false">Frequency</button>
+                </div>
+                <label class="overlay"><input type="checkbox" id="overlay" checked> Overlay 0.25 s</label>
+              </div>
+            </div>
+            <svg id="spectrum" class="plot" role="img" aria-label="Simulated Fourier magnitude spectrum. Dashed markers show exact ion positions."></svg>
+            <figcaption><span id="spectrum-status" role="status"></span><span class="credit">PolygonCyber</span></figcaption>
+          </figure>
+          <div class="ion-list">
+            <div>
+              <h2>Two ions at nominal <i>m/z</i> 1672</h2>
+              <p>The singly protonated peptides differ at the last residue. Q is glutamine and K is lysine.</p>
+            </div>
+            <table aria-label="Theoretical monoisotopic values for the two peptide ions">
+              <thead><tr><th scope="col">Peptide</th><th scope="col">Exact <i>m/z</i></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">PEPTIDESPECTRA<strong class="ion-q">Q</strong> <span class="ion-q" aria-hidden="true">●</span></th><td class="numeric" id="mass-q"></td></tr>
+                <tr><th scope="row">PEPTIDESPECTRA<strong class="ion-k">K</strong> <span class="ion-k" aria-hidden="true">■</span></th><td class="numeric" id="mass-k"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <details>
+      <summary>Model and references</summary>
+      <p>For ideal cyclotron motion, <i>f</i><sub>c</sub> = <i>zeB</i>/(2π<i>m</i>), where <i>z</i> is charge number, <i>e</i> is elementary charge and <i>m</i> is ion mass. At fixed field, the heavier singly charged ion orbits more slowly. The instrument measures frequency first and uses a calibration to obtain <i>m/z</i>.</p>
+      <p>In the cell schematic, the RF-driven motion grows until it dominates the small initial orbits. The two ions of each species then travel together as a coherent packet. <a href="https://pubmed.ncbi.nlm.nih.gov/2802157/">Study of ion packet formation</a></p>
+      <p>The simulated current combines two equal-amplitude, undamped signals in phase at the centre of the display. The beat envelope gives the amplitude of their sum over time. For the spectrum, the simulation shifts the two frequencies by their common average, applies a Hann window to the recording, and takes the Fourier magnitude. Each displayed spectrum is normalized to its own maximum. For one isolated tone, the full width at half maximum (FWHM) is 2/<i>T</i> in this magnitude model. Resolving power is <i>m</i>/Δ<i>m</i> at half height near the pair. Real resolution gains depend on how long the ion signal remains coherent, and longer records take more time per scan. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2872035/#F2">Example of beats in a measured FT-ICR transient</a></p>
+      <p>Peptide <i>m/z</i> is calculated from monoisotopic residue masses plus H<sub>2</sub>O and H<sup>+</sup>. Species with the same exact <i>m/z</i> have the same ideal cyclotron frequency and remain overlapped. <a href="https://mascot.ese.lbl.gov/mascot/help/aa_help.html">Residue mass data</a> · <a href="https://masspec.scripps.edu/learn/ms/pdf/1974_ComisarowMB.pdf">Comisarow and Marshall, 1974</a> · <a href="https://doi.org/10.1007/s13361-015-1182-2">Hendrickson et al., 2015</a></p>
+    </details>
+  </main>
+  <script>
+    'use strict';
+
+    const element = id => document.getElementById(id);
+    const residue = { P: 97.052764, E: 129.042593, T: 101.047678, I: 113.084064,
+      D: 115.026943, S: 87.032028, C: 103.009185, R: 156.101111, A: 71.037114,
+      Q: 128.058578, K: 128.094963 };
+    const protonatedMass = sequence => [...sequence].reduce((mass, code) => mass + residue[code], 18.010565 + 1.007276);
+    const frequencyConstant = 9.4 * 1.602176634e-19 / (2 * Math.PI * 1.66053906892e-27);
+    const ions = ['Q', 'K'].map(name => {
+      const mass = protonatedMass('PEPTIDESPECTRA' + name);
+      return { name, mass, frequency: frequencyConstant / mass, color: name === 'Q' ? '#694d9b' : '#9b5626' };
+    });
+    const massGap = ions[1].mass - ions[0].mass;
+    const frequencyGap = ions[0].frequency - ions[1].frequency;
+    const carrier = (ions[0].frequency + ions[1].frequency) / 2;
+    const referenceDuration = 0.25;
+    const maxDuration = 3;
+    const range = element('duration');
+    const overlay = element('overlay');
+    const trace = element('trace');
+    const currentTrace = element('current-trace');
+    const traceDescription = element('trace-description');
+    const zoomDescription = element('zoom-description');
+    const spectrum = element('spectrum');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const stageCopy = {
+      excite: 'The circles are Q ions and the squares are K ions. Each pair starts at different points in its orbit (out of phase). The RF pulse drives each pair into a larger orbit, where the ions move together.',
+      detect: 'After the RF pulse, each pair keeps orbiting as a packet. As a packet passes the detector plates, the signals from its ions add to produce a stronger image current.',
+      transform: 'The Fourier transform separates the signal by frequency. Calibration converts each peak to m/z. The heavier ion appears at the lower frequency.'
+    };
+    let duration = Number(range.value);
+    let zoomTime = 0;
+    let spectrumAxis = 'mass';
+    let stage = 'detect';
+    let playStart = null;
+    let elapsed = 0;
+    let animationFrame = 0;
+    const pulseDuration = 2.6;
+    const excitationRun = 3.5;
+    const excitedRadius = 58;
+    const initialRadius = 10.5;
+    const ionPairs = [
+      { markers: [element('ion-q-1'), element('ion-q-2')], phase: -Math.PI / 4, speed: 1.8 },
+      { markers: [element('ion-k-1'), element('ion-k-2')], phase: -3 * Math.PI / 4, speed: 1.52 }
+    ];
+    const excitationState = element('excitation-state');
+
+    const fixed = (number, digits) => number.toLocaleString('en-US', {
+      useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits
+    });
+    element('frequency-gap').textContent = fixed(frequencyGap, 3) + ' Hz';
+    element('carrier-note').textContent = `The current oscillates near ${fixed(carrier / 1000, 1)} kHz. Its amplitude rises and falls about ${fixed(frequencyGap, 2)} times per second.`;
+    for (const ion of ions) element('mass-' + ion.name.toLowerCase()).textContent = fixed(ion.mass, 6);
+
+    function svgNode(parent, name, attributes, content) {
+      const node = document.createElementNS(svgNS, name);
+      for (const [attribute, value] of Object.entries(attributes)) node.setAttribute(attribute, value);
+      if (content !== undefined) node.textContent = content;
+      parent.append(node);
+      return node;
+    }
+
+    function graph(root, height, xMin, xMax, yMin, yMax, xTitle, xTicks, yTicks, formatX, formatY, top = 15) {
+      const width = Math.round(root.getBoundingClientRect().width);
+      if (width < 80) return null;
+      const left = 40;
+      const right = width - 18;
+      const bottom = height - 35;
+      const x = value => left + (right - left) * (value - xMin) / (xMax - xMin);
+      const y = value => bottom - (bottom - top) * (value - yMin) / (yMax - yMin);
+      root.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      root.setAttribute('height', height);
+      root.replaceChildren();
+      const clipId = root.id + '-clip';
+      const clip = svgNode(svgNode(root, 'defs', {}), 'clipPath', { id: clipId });
+      svgNode(clip, 'rect', { x: left, y: top, width: right - left, height: bottom - top });
+      const backdrop = svgNode(root, 'g', {});
+      const line = (x1, y1, x2, y2, stroke) => svgNode(root, 'line', { x1, y1, x2, y2, stroke });
+      for (const tick of xTicks) {
+        line(x(tick), top, x(tick), bottom, '#e8eeea');
+        svgNode(root, 'text', { x: x(tick), y: bottom + 16, 'text-anchor': 'middle', class: 'axis-label' }, formatX(tick));
+      }
+      for (const tick of yTicks) {
+        line(left, y(tick), right, y(tick), tick === 0 ? '#b5c4ba' : '#e8eeea');
+        svgNode(root, 'text', { x: left - 7, y: y(tick) + 4, 'text-anchor': 'end', class: 'axis-label' }, formatY(tick));
+      }
+      line(left, top, left, bottom, '#a6b7ac');
+      line(left, bottom, right, bottom, '#a6b7ac');
+      svgNode(root, 'text', { x: (left + right) / 2, y: height - 3, 'text-anchor': 'middle' }, xTitle);
+      const data = svgNode(root, 'g', { 'clip-path': `url(#${clipId})` });
+      return { x, y, width, top, bottom, backdrop, data };
+    }
+
+    function pathData(start, end, count, x, y, value) {
+      let path = '';
+      for (let index = 0; index <= count; index++) {
+        const at = start + (end - start) * index / count;
+        path += `${index ? 'L' : 'M'}${x(at).toFixed(2)} ${y(value(at)).toFixed(2)}`;
+      }
+      return path;
+    }
+
+    function drawTrace() {
+      const half = maxDuration / 2;
+      const grid = graph(trace, 132, -half, half, 0, 1.12, 'Time from record midpoint (s)',
+        [-1, -0.5, 0, 0.5, 1], [0, 0.5, 1], String, String);
+      if (!grid) return;
+      const { x, y, top, bottom, backdrop, data } = grid;
+      const windowEdge = duration / 2;
+      const amplitude = time => Math.abs(Math.cos(Math.PI * frequencyGap * time));
+      svgNode(backdrop, 'rect', {
+        x: x(-windowEdge), y: top, width: x(windowEdge) - x(-windowEdge), height: bottom - top, fill: '#eaf4ee'
+      });
+      svgNode(data, 'path', {
+        d: pathData(-half, half, 640, x, y, amplitude), fill: 'none', stroke: '#9baaa1', 'stroke-dasharray': '3 4'
+      });
+      svgNode(data, 'path', {
+        d: pathData(-windowEdge, windowEdge, 640, x, y, amplitude), fill: 'none', stroke: '#257a4a', 'stroke-width': 2.2
+      });
+      svgNode(trace, 'line', {
+        x1: x(zoomTime), x2: x(zoomTime), y1: top, y2: bottom, stroke: '#53635b', 'stroke-dasharray': '3 3'
+      });
+      svgNode(trace, 'circle', { cx: x(zoomTime), cy: y(amplitude(zoomTime)), r: 4, fill: '#fff', stroke: '#184c36', 'stroke-width': 1.8 });
+      traceDescription.textContent = `Green marks the ${fixed(duration, 2)} s recording. The dot marks the moment shown in the zoom.`;
+
+      const zoom = graph(currentTrace, 132, -30, 30, -1.12, 1.12, 'Time around marked point (µs)',
+        [-30, -15, 0, 15, 30], [-1, 0, 1], String, String);
+      if (!zoom) return;
+      const contribution = (ion, microseconds) => {
+        const time = zoomTime + microseconds / 1e6;
+        return Math.cos(2 * Math.PI * ion.frequency * time) / ions.length;
+      };
+      for (const ion of [...ions].reverse()) {
+        const path = svgNode(zoom.data, 'path', {
+          d: pathData(-30, 30, 360, zoom.x, zoom.y, time => contribution(ion, time)), fill: 'none',
+          stroke: ion.color, 'stroke-width': 1.2, opacity: .75
+        });
+        if (ion.name === 'Q') path.setAttribute('stroke-dasharray', '4 3');
+      }
+      const detectorCurrent = time => ions.reduce((sum, ion) => sum + contribution(ion, time), 0);
+      const inRecord = zoomTime <= windowEdge;
+      svgNode(zoom.data, 'path', {
+        d: pathData(-30, 30, 360, zoom.x, zoom.y, detectorCurrent), fill: 'none',
+        stroke: '#257a4a', 'stroke-width': 2.2, class: 'current-sum', opacity: inRecord ? 1 : .6
+      });
+      if (zoomTime === 0) {
+        zoomDescription.textContent = 'At the record midpoint, the signals reinforce.';
+      } else {
+        const location = inRecord ? '' : ' (outside this recording)';
+        zoomDescription.textContent = `At ${fixed(zoomTime, 3)} s after the midpoint${location}, the signals nearly cancel.`;
+      }
+    }
+
+    function sinc(value) {
+      return Math.abs(value) < 1e-10 ? 1 : Math.sin(Math.PI * value) / (Math.PI * value);
+    }
+
+    // Fourier transform of a centred Hann window, normalized to one at zero offset.
+    function hannResponse(offset) {
+      return sinc(offset) + 0.5 * (sinc(offset - 1) + sinc(offset + 1));
+    }
+
+    function magnitude(frequency, seconds) {
+      return Math.abs(ions.reduce((sum, ion) => sum + hannResponse(seconds * (frequency - ion.frequency)), 0));
+    }
+
+    function inspectProfile(seconds) {
+      const midpoint = magnitude(carrier, seconds);
+      let peak = midpoint;
+      // The equal-amplitude, centred example is symmetric about the carrier.
+      for (let index = 1; index <= 480; index++) {
+        peak = Math.max(peak, magnitude(carrier + frequencyGap * index / 480, seconds));
+      }
+      return { peak, valley: 1 - midpoint / peak };
+    }
+
+    const referencePeak = inspectProfile(referenceDuration).peak;
+
+    function drawSpectrum() {
+      const massAxis = spectrumAxis === 'mass';
+      const compact = spectrum.getBoundingClientRect().width < 450;
+      const current = inspectProfile(duration);
+      const fromAxis = massAxis ? value => frequencyConstant / value : value => value + Math.floor(carrier);
+      const toAxis = massAxis ? f => frequencyConstant / f : f => f - Math.floor(carrier);
+      const min = massAxis ? 1672.605 : -8.6;
+      const max = massAxis ? 1672.925 : 8.6;
+      const ticks = massAxis
+        ? (compact ? [1672.64, 1672.72, 1672.80, 1672.88] : [1672.64, 1672.68, 1672.72, 1672.76, 1672.80, 1672.84, 1672.88])
+        : [-8, -4, 0, 4, 8];
+      const grid = graph(spectrum, compact ? 210 : 250, min, max, 0, 1.05,
+        massAxis ? 'm/z' : 'Cyclotron frequency (Hz)', ticks, [0, 0.5, 1],
+        value => massAxis ? fixed(value, 2) : String(fromAxis(value)), value => String(Math.round(100 * value)) + '%', 23);
+      if (!grid) return;
+      const { x, y, top, bottom, data } = grid;
+
+      if (overlay.checked && duration !== referenceDuration) {
+        svgNode(data, 'path', {
+          d: pathData(min, max, 620, x, y, value => magnitude(fromAxis(value), referenceDuration) / referencePeak),
+          fill: 'none', stroke: '#73847c', 'stroke-width': 1.6, 'stroke-dasharray': '6 4'
+        });
+      }
+      for (const ion of ions) {
+        const position = x(toAxis(ion.frequency));
+        svgNode(data, 'line', {
+          x1: position, x2: position, y1: top, y2: bottom, stroke: ion.color, 'stroke-dasharray': '2 4', opacity: 0.75
+        });
+        svgNode(spectrum, 'text', {
+          x: position, y: top - 6, 'text-anchor': 'middle', class: 'peak-label', style: 'fill:' + ion.color
+        }, ion.name);
+      }
+      svgNode(data, 'path', {
+        d: pathData(min, max, 720, x, y, value => magnitude(fromAxis(value), duration) / current.peak),
+        fill: 'none', stroke: '#257a4a', 'stroke-width': 2.3, 'stroke-linejoin': 'round'
+      });
+
+      const state = current.valley < 0.005 ? 'One merged peak' : current.valley < 0.18
+        ? 'Two peaks with a shallow dip' : 'Two peaks resolved';
+      const status = element('spectrum-status');
+      const name = document.createElement('strong');
+      name.textContent = state;
+      status.replaceChildren(name, ` · Exact positions ${fixed(1000 * massGap, 3)} mDa apart`);
+      spectrum.setAttribute('aria-label', `${state} at ${fixed(duration, 2)} seconds. Exact ion positions are marked Q and K. The horizontal axis is ${massAxis ? 'mass-to-charge ratio' : 'cyclotron frequency'}.`);
+    }
+
+    function updateDuration(value) {
+      duration = Number(value);
+      const widthHz = 2 / duration;
+      const widthMass = frequencyConstant / (carrier - widthHz / 2) - frequencyConstant / (carrier + widthHz / 2);
+      range.value = duration;
+      range.setAttribute('aria-valuetext', fixed(duration, 2) + ' seconds');
+      element('duration-value').textContent = fixed(duration, 2) + ' s';
+      element('width').textContent = fixed(widthHz, 2) + ' Hz';
+      element('resolving-power').textContent = Math.round(frequencyConstant / carrier / widthMass).toLocaleString('en-US');
+      for (const button of document.querySelectorAll('[data-duration]')) {
+        button.setAttribute('aria-pressed', Number(button.dataset.duration) === duration);
+      }
+      drawTrace();
+      drawSpectrum();
+    }
+
+    function drawPackets(seconds) {
+      const exciting = stage === 'excite';
+      const pulseOn = exciting && seconds > 0 && seconds < pulseDuration;
+      const radius = excitedRadius * (exciting ? Math.min(seconds / pulseDuration, 1) : 1);
+      let chargeShift = 0;
+      for (const pair of ionPairs) {
+        // A growing common RF-driven orbit adds to each ion's small initial motion.
+        // The initial offsets stay fixed in the rotating frame.
+        const angle = pair.phase + seconds * pair.speed;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        pair.markers.forEach((marker, index) => {
+          const offset = index === 0 ? -initialRadius : initialRadius;
+          const x = radius * cos - offset * sin;
+          const y = radius * sin + offset * cos;
+          marker.setAttribute('transform', `translate(${169 + x} ${111 + y})`);
+          chargeShift += x;
+        });
+      }
+      const pickup = stage === 'detect' ? chargeShift / (4 * excitedRadius) : 0;
+      element('left-plate').setAttribute('fill', pickup < -0.25 ? '#79b497' : '#dce6e0');
+      element('right-plate').setAttribute('fill', pickup > 0.25 ? '#79b497' : '#dce6e0');
+      element('excite-plates').setAttribute('fill', pulseOn ? '#79b497' : '#dce6e0');
+      const label = exciting ? (pulseOn ? 'RF pulse on' : seconds === 0 ? 'Before RF pulse' : 'After RF pulse') : '';
+      if (excitationState.textContent !== label) excitationState.textContent = label;
+    }
+
+    const playButton = element('play');
+    function stopMotion() {
+      cancelAnimationFrame(animationFrame);
+      playStart = null;
+      playButton.setAttribute('aria-pressed', 'false');
+      playButton.textContent = stage === 'excite' && elapsed >= excitationRun ? 'Replay motion' : 'Play motion';
+    }
+
+    function animate(now) {
+      if (playStart === null) playStart = now - elapsed * 1000;
+      elapsed = (now - playStart) / 1000;
+      if (stage === 'excite' && elapsed >= excitationRun) {
+        elapsed = excitationRun;
+        drawPackets(elapsed);
+        stopMotion();
+        return;
+      }
+      drawPackets(elapsed);
+      animationFrame = requestAnimationFrame(animate);
+    }
+
+    function selectStage(value) {
+      stage = value;
+      elapsed = 0;
+      stopMotion();
+      element('initial-orbit').setAttribute('visibility', stage === 'excite' ? 'visible' : 'hidden');
+      for (const button of document.querySelectorAll('[data-stage]')) {
+        button.setAttribute('aria-pressed', button.dataset.stage === stage);
+      }
+      element('stage-copy').textContent = stageCopy[stage];
+      drawPackets(elapsed);
+    }
+
+    range.addEventListener('input', () => updateDuration(range.value));
+    overlay.addEventListener('change', drawSpectrum);
+    document.querySelectorAll('[data-duration]').forEach(button => {
+      button.addEventListener('click', () => updateDuration(button.dataset.duration));
+    });
+    document.querySelectorAll('[data-zoom]').forEach(button => {
+      button.addEventListener('click', () => {
+        zoomTime = button.dataset.zoom === 'add' ? 0 : 0.5 / frequencyGap;
+        document.querySelectorAll('[data-zoom]').forEach(option => option.setAttribute('aria-pressed', option === button));
+        drawTrace();
+      });
+    });
+    document.querySelectorAll('[data-axis]').forEach(button => {
+      button.addEventListener('click', () => {
+        spectrumAxis = button.dataset.axis;
+        document.querySelectorAll('[data-axis]').forEach(option => option.setAttribute('aria-pressed', option === button));
+        drawSpectrum();
+      });
+    });
+    document.querySelectorAll('[data-stage]').forEach(button => {
+      button.addEventListener('click', () => selectStage(button.dataset.stage));
+    });
+    playButton.addEventListener('click', () => {
+      if (playButton.getAttribute('aria-pressed') === 'true') {
+        stopMotion();
+        return;
+      }
+      if (stage === 'excite' && elapsed >= excitationRun) {
+        elapsed = 0;
+        drawPackets(elapsed);
+      }
+      playButton.setAttribute('aria-pressed', 'true');
+      playButton.textContent = 'Pause motion';
+      animationFrame = requestAnimationFrame(animate);
+    });
+    const chartResize = new ResizeObserver(() => {
+      drawTrace();
+      drawSpectrum();
+    });
+    chartResize.observe(document.querySelector('.charts'));
+    selectStage(stage);
+    updateDuration(duration);
+  </script>
+</body>
+</html>
