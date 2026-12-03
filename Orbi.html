@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#184c36">
+  <title>Orbitrap · Axial motion and resolving power</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172721;
+      --muted: #53635b;
+      --rule: #d4dfd8;
+      --grid: #e8eeea;
+      --green: #257a4a;
+      --green-dark: #184c36;
+      --green-light: #eaf4ee;
+      --q: #694d9b;
+      --k: #9b5626;
+      --radius: 5px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #f5f7f5;
+      font: 15px/1.5 Arial, Helvetica, sans-serif;
+    }
+    a { color: var(--green-dark); text-underline-offset: 3px; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .course-bar { background: var(--green-dark); color: #fff; }
+    .course-bar > div, main { width: min(1200px, calc(100% - 56px)); margin-inline: auto; }
+    .course-bar > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      min-height: 43px;
+      font-size: 13px;
+    }
+    .course-bar a { color: #fff; }
+    main { padding: 24px 0 40px; }
+    .heading { margin-bottom: 19px; }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: clamp(27px, 4vw, 40px); line-height: 1.13; letter-spacing: -.035em; }
+    h2 { font-size: 17px; line-height: 1.3; }
+    .heading p { margin-top: 7px; color: var(--muted); max-width: 70ch; }
+    .instrument { background: #fff; border: 1px solid var(--rule); border-radius: var(--radius); }
+    .control-deck {
+      padding: 13px 19px;
+      border-bottom: 1px solid var(--rule);
+      background: #f1f5f2;
+      display: grid;
+      grid-template-columns: minmax(235px, 1fr) auto minmax(295px, 1fr);
+      column-gap: 22px;
+      row-gap: 12px;
+      align-items: center;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .range-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .range-heading label { font-weight: 700; }
+    output, .numeric, .axis-label { font-variant-numeric: tabular-nums; }
+    #duration-value { color: var(--green-dark); font-weight: 700; white-space: nowrap; }
+    input[type=range] { width: 100%; margin: 1px 0 0; height: 26px; display: block; accent-color: var(--green); }
+    .presets, .switch { display: flex; gap: 3px; align-items: center; }
+    .switch { padding: 2px; border: 1px solid var(--rule); border-radius: var(--radius); background: #f5f7f5; }
+    .subtle-button, .switch button {
+      padding: 6px 9px;
+      min-height: 36px;
+      border-radius: 3px;
+      line-height: 1.15;
+      background: #fff;
+      border: 1px solid var(--rule);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .switch button { background: transparent; border-color: transparent; }
+    button[aria-pressed=true] {
+      background: var(--green-light);
+      border-color: #84b69a;
+      color: var(--green-dark);
+    }
+    @media (hover:hover) {
+      .subtle-button:hover, .switch button:hover { border-color: var(--green); }
+    }
+    .readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+    .readouts div { padding-left: 11px; border-left: 1px solid var(--rule); }
+    .readouts dt { font-size: 12px; color: var(--muted); line-height: 1.25; }
+    .readouts dd { font-size: 16px; color: var(--ink); font-weight: 700; margin: 2px 0 0; }
+    .workspace { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(0, 2.05fr); }
+    .cell-panel { min-width: 0; padding: 18px 17px; border-right: 1px solid var(--rule); }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+    .field { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .cell-figure { margin-top: 12px; }
+    .cell-figure svg { width: 100%; height: auto; display: block; max-height: 247px; }
+    .schematic text { font-family: Arial, Helvetica, sans-serif; fill: var(--ink); font-size: 12px; }
+    .schematic .muted { fill: var(--muted); }
+    .credit { color: #6b7770; font-size: 11px; margin-left: auto; text-align: right; }
+    .cell-figure figcaption { display: flex; gap: 10px; align-items: baseline; font-size: 12px; color: var(--muted); }
+    .stage-controls { margin-top: 12px; }
+    .stage-controls .switch { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .stage-controls .switch button { padding-inline: 4px; }
+    .stage-copy { min-height: 68px; margin-top: 10px; font-size: 13px; }
+    .stage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
+    .stage-actions label { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+    .stage-actions [hidden] { display: none; }
+    .stage-actions input { accent-color: var(--green); }
+    #play { width: 116px; }
+    .ion-list {
+      border-top: 1px solid var(--rule);
+      padding: 12px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(205px, 1fr);
+      column-gap: 16px;
+      align-items: start;
+    }
+    .ion-list h2 { margin-bottom: 3px; font-size: 15px; }
+    .ion-list p { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
+    th, td { padding: 4px 0; vertical-align: baseline; }
+    thead th { color: var(--muted); font-weight: 400; font-size: 12px; }
+    td:last-child, thead th:last-child { text-align: right; }
+    tbody th { font-weight: normal; }
+    .ion-q { color: var(--q); }
+    .ion-k { color: var(--k); }
+    .charts, .chart { min-width: 0; }
+    .chart { padding: 15px 18px 9px; }
+    .chart + .chart { border-top: 1px solid var(--rule); }
+    .chart figcaption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+    .caption-text { color: var(--muted); font-size: 12px; }
+    .trace-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+    .trace-panel h3 { font-size: 13px; margin: 0; }
+    .trace-panel p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .current-key { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; font-size: 12px; }
+    .current-key span::before { content: ''; display: inline-block; width: 14px; border-top: 2px solid; margin: 0 4px 3px 0; }
+    .current-key .ion-q::before { border-top-style: dashed; }
+    .current-key .sum { color: var(--green-dark); }
+    .plot { width: 100%; display: block; overflow: visible; }
+    .plot text { font: 12px Arial, Helvetica, sans-serif; fill: var(--muted); }
+    .plot .peak-label { font-weight: 700; }
+    .chart-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+    .overlay { display: flex; gap: 5px; align-items: center; font-size: 13px; min-height: 36px; }
+    .overlay input { width: 16px; height: 16px; accent-color: var(--green); }
+    #spectrum-status { font-size: 13px; }
+    #spectrum-status strong { color: var(--green-dark); }
+    details { margin-top: 16px; color: var(--muted); font-size: 13px; }
+    summary { color: var(--green-dark); cursor: pointer; width: fit-content; }
+    details p { margin-top: 6px; max-width: 95ch; }
+    @media (max-width: 950px) {
+      .control-deck { grid-template-columns: 1fr auto; }
+      .readouts { grid-column: 1 / -1; }
+      .readouts div:first-child { padding-left: 0; border-left: 0; }
+    }
+    @media (max-width: 760px) {
+      .course-bar > div, main { width: calc(100% - 24px); }
+      main { padding-top: 17px; }
+      .workspace { grid-template-columns: 1fr; }
+      .cell-panel { border-right: 0; border-bottom: 1px solid var(--rule); }
+      .cell-figure { max-width: 370px; margin-inline: auto; }
+      .stage-copy { min-height: 0; margin-bottom: 9px; }
+    }
+    @media (min-width: 761px) and (max-width: 930px), (max-width: 570px) {
+      .trace-pair { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 495px) {
+      .control-deck { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 11px; }
+      .chart, .cell-panel { padding-inline: 11px; }
+      .ion-list { grid-template-columns: minmax(0, 1fr); padding-inline: 11px; }
+      .readouts dd { font-size: 14px; }
+      .readouts div { padding-left: 7px; }
+      .subtle-button, .switch button { min-height: 40px; }
+      .chart-tools { column-gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="course-bar"><div><span><strong>CHEM 4400H</strong> · Mass Spectrometry</span><a href="Lecture20.html">Lecture 20</a></div></header>
+  <main>
+    <header class="heading">
+      <h1>Inside the Orbitrap</h1>
+      <p>Watch ions move along the spindle, then adjust how long the detector records to see close peaks separate.</p>
+    </header>
+    <section class="instrument" aria-label="Orbitrap simulator">
+      <div class="control-deck">
+        <div>
+          <div class="range-heading"><label for="duration">Transient duration</label><output id="duration-value" for="duration">0.25 s</output></div>
+          <input type="range" id="duration" min="0.15" max="3" step="0.05" value="0.25">
+        </div>
+        <div class="presets" role="group" aria-label="Transient duration presets">
+          <button type="button" class="subtle-button" data-duration="0.25" aria-pressed="true">0.25 s</button>
+          <button type="button" class="subtle-button" data-duration="0.75" aria-pressed="false">0.75 s</button>
+          <button type="button" class="subtle-button" data-duration="2.50" aria-pressed="false">2.50 s</button>
+        </div>
+        <dl class="readouts">
+          <div><dt>Frequency gap</dt><dd class="numeric" id="frequency-gap"></dd></div>
+          <div><dt>Single peak FWHM</dt><dd class="numeric" id="width"></dd></div>
+          <div><dt>Resolving power</dt><dd class="numeric" id="resolving-power"></dd></div>
+        </dl>
+      </div>
+      <div class="workspace">
+        <section class="cell-panel" aria-labelledby="cell-title">
+          <div class="section-heading"><h2 id="cell-title">Orbitrap analyzer</h2><span class="field">Electrostatic trap</span></div>
+          <figure class="cell-figure">
+            <svg class="schematic" id="cell" viewBox="0 0 339 238" role="img" aria-label="Cutaway of an Orbitrap. Two ion packets circle the central spindle while oscillating left and right along its axis. The split outer electrode senses the axial motion.">
+              <defs>
+                <linearGradient id="electrode-metal" x2="0" y2="1">
+                  <stop offset="0" stop-color="#d1ddd8"/>
+                  <stop offset=".42" stop-color="#81968d"/>
+                  <stop offset="1" stop-color="#4a6258"/>
+                </linearGradient>
+                <marker id="axis-arrow" viewBox="0 0 8 8" refX="6.7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M1 1 L7 4 L1 7" fill="none" stroke="#257a4a" stroke-width="1.5"/>
+                </marker>
+              </defs>
+              <path d="M23 84 Q58 47 166 44 H174 Q283 47 316 84 V143 Q283 181 174 183 H166 Q58 181 23 143Z" fill="#f1f5f2" stroke="#d5dfda"/>
+              <path d="M22 113 H316 M170 47 V178" fill="none" stroke="#a0b2a8" stroke-dasharray="3 4"/>
+              <g stroke="#80988a" stroke-width="1.2">
+                <path id="left-plate" d="M22 84 Q60 46 166 42 V54 Q66 57 29 92Z M22 142 Q60 180 166 183 V172 Q66 169 29 135Z" fill="#dce6e0"/>
+                <path id="right-plate" d="M318 84 Q280 46 174 42 V54 Q274 57 311 92Z M318 142 Q280 180 174 183 V172 Q274 169 311 135Z" fill="#dce6e0"/>
+              </g>
+              <g id="injection-guide">
+                <path d="M21 13 Q59 17 81 73" fill="none" stroke="#257a4a" stroke-dasharray="3 3" marker-end="url(#axis-arrow)"/>
+                <text x="14" y="12" class="muted">Pulse from C-trap</text>
+              </g>
+              <path d="M236 27 H210 L174 43 M142 195 L155 130" fill="none" stroke="#92a49a"/>
+              <text x="236" y="24" class="muted">Split detector</text>
+              <text x="138" y="201" text-anchor="middle" class="muted">Central spindle</text>
+              <path d="M93 220 H247" stroke="#257a4a" stroke-width="1.4" marker-start="url(#axis-arrow)" marker-end="url(#axis-arrow)"/>
+              <text x="170" y="234" text-anchor="middle" class="muted">Axial motion along the spindle</text>
+              <g id="packet-rings" fill="none" stroke-width="1.6">
+                <ellipse id="q-ring" cx="0" cy="113" rx="11" ry="38" stroke="#694d9b" stroke-dasharray="3 4"/>
+                <ellipse id="k-ring" cx="0" cy="113" rx="13" ry="46" stroke="#9b5626" stroke-dasharray="3 4"/>
+              </g>
+              <g id="rear-ions" stroke="#fff" stroke-width="1.4">
+                <circle id="q-behind" r="5.5" fill="#694d9b"/>
+                <rect id="k-behind" x="-5" y="-5" width="10" height="10" rx="1.4" fill="#9b5626"/>
+              </g>
+              <path d="M38 113 Q94 110 121 102 Q171 86 218 102 Q246 110 302 113 Q246 116 218 124 Q171 140 121 124 Q94 116 38 113Z" fill="url(#electrode-metal)" stroke="#657e72"/>
+              <g id="front-ions" stroke="#fff" stroke-width="1.4">
+                <circle id="q-front" r="5.5" fill="#694d9b"/>
+                <rect id="k-front" x="-5" y="-5" width="10" height="10" rx="1.4" fill="#9b5626"/>
+              </g>
+              <text id="injection-state" x="319" y="202" text-anchor="end" class="muted"></text>
+            </svg>
+            <figcaption><span id="cutaway-caption">Cutaway · motion slowed and exaggerated</span><span class="credit">PolygonCyber</span></figcaption>
+          </figure>
+          <div class="stage-controls">
+            <div class="switch" role="group" aria-label="Acquisition step">
+              <button type="button" data-stage="inject" aria-pressed="false">1&nbsp; Inject</button>
+              <button type="button" data-stage="motion" aria-pressed="true">2&nbsp; Motion</button>
+              <button type="button" data-stage="detect" aria-pressed="false">3&nbsp; Detect</button>
+            </div>
+            <p class="stage-copy" id="stage-copy" aria-live="polite"></p>
+            <div class="stage-actions">
+              <button type="button" class="subtle-button" id="play" aria-pressed="false">Play motion</button>
+              <label id="axial-control"><input type="checkbox" id="axial-only"> Show axial motion only</label>
+            </div>
+          </div>
+        </section>
+        <div class="charts">
+          <figure class="chart" aria-labelledby="trace-title">
+            <div class="section-heading">
+              <h2 id="trace-title">Image current transient</h2>
+              <div class="chart-tools">
+                <span id="zoom-label" class="field">Zoom to</span>
+                <div class="switch" role="group" aria-labelledby="zoom-label">
+                  <button type="button" data-zoom="add" aria-pressed="true">Reinforcement</button>
+                  <button type="button" data-zoom="cancel" aria-pressed="false">Cancellation</button>
+                </div>
+              </div>
+            </div>
+            <div class="trace-pair">
+              <div class="trace-panel">
+                <h3 id="envelope-title">Beat envelope</h3>
+                <svg id="trace" class="plot" role="img" aria-labelledby="envelope-title" aria-describedby="trace-description"></svg>
+                <p id="trace-description"></p>
+              </div>
+              <div class="trace-panel">
+                <h3 id="current-title">Detector current at the marked point</h3>
+                <svg id="current-trace" class="plot" role="img" aria-labelledby="current-title" aria-describedby="zoom-description"></svg>
+                <div class="current-key"><span class="ion-q">Q contribution</span><span class="ion-k">K contribution</span><span class="sum">Sum</span></div>
+                <p id="zoom-description" aria-live="polite"></p>
+              </div>
+            </div>
+            <figcaption><span class="caption-text" id="carrier-note"></span><span class="credit">PolygonCyber</span></figcaption>
+          </figure>
+          <figure class="chart" aria-labelledby="spectrum-title">
+            <div class="section-heading">
+              <h2 id="spectrum-title">Fourier spectrum</h2>
+              <div class="chart-tools">
+                <div class="switch" role="group" aria-label="Spectrum horizontal axis">
+                  <button type="button" data-axis="mass" aria-pressed="true"><i>m/z</i></button>
+                  <button type="button" data-axis="frequency" aria-pressed="false">Frequency</button>
+                </div>
+                <label class="overlay"><input type="checkbox" id="overlay" checked> Overlay 0.25 s</label>
+              </div>
+            </div>
+            <svg id="spectrum" class="plot" role="img" aria-label="Simulated Fourier magnitude spectrum. Dashed markers show exact ion positions."></svg>
+            <figcaption><span id="spectrum-status" role="status"></span><span class="credit">PolygonCyber</span></figcaption>
+          </figure>
+          <div class="ion-list">
+            <div>
+              <h2>Two ions at nominal <i>m/z</i> 1672</h2>
+              <p>The singly protonated peptides differ at the last residue. Q is glutamine and K is lysine.</p>
+            </div>
+            <table aria-label="Theoretical monoisotopic values for the two peptide ions">
+              <thead><tr><th scope="col">Peptide</th><th scope="col">Exact <i>m/z</i></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">PEPTIDESPECTRA<strong class="ion-q">Q</strong> <span class="ion-q" aria-hidden="true">●</span></th><td class="numeric" id="mass-q"></td></tr>
+                <tr><th scope="row">PEPTIDESPECTRA<strong class="ion-k">K</strong> <span class="ion-k" aria-hidden="true">■</span></th><td class="numeric" id="mass-k"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <details>
+      <summary>Model and references</summary>
+      <p>At fixed field curvature, the ideal axial frequency is proportional to 1/√(<i>m/z</i>). The simulation uses 610 kHz at <i>m/z</i> 400, approximately the reference shown in Lecture 20. Each dashed ellipse in the cutaway shows the plane of a packet's orbit. The markers illustrate motion within that plane. The injection path and motion are schematic. <a href="https://doi.org/10.1021/ac991131p">Makarov, original Orbitrap paper</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/16579588/">C-trap injection study</a></p>
+      <p>The current model combines two equal, undamped signals aligned at the record midpoint. The spectrum uses the same two frequencies with a Hann window and shows the normalized Fourier magnitude. This window gives an isolated peak a full width at half maximum (FWHM) of 2/<i>T</i> in hertz for a <i>T</i>-second recording. Calibration maps each frequency to <i>m/z</i>. Longer records improve resolution while the signal remains coherent and take more time per scan. <a href="https://www.nature.com/articles/s41592-024-02207-8">Orbitrap transient-length measurements</a></p>
+      <p>Peptide <i>m/z</i> values are based on monoisotopic residue masses plus H<sub>2</sub>O and H<sup>+</sup>. <a href="https://mascot.ese.lbl.gov/mascot/help/aa_help.html">Residue mass data</a></p>
+    </details>
+  </main>
+  <script>
+    'use strict';
+
+    const element = id => document.getElementById(id);
+    const residue = { P: 97.052764, E: 129.042593, T: 101.047678, I: 113.084064,
+      D: 115.026943, S: 87.032028, C: 103.009185, R: 156.101111, A: 71.037114,
+      Q: 128.058578, K: 128.094963 };
+    const protonatedMass = sequence => [...sequence].reduce((mass, code) => mass + residue[code], 18.010565 + 1.007276);
+    const frequencyConstant = 610000 * Math.sqrt(400);
+    const frequencyForMz = mz => frequencyConstant / Math.sqrt(mz);
+    const mzForFrequency = frequency => (frequencyConstant / frequency) ** 2;
+    const ions = ['Q', 'K'].map(name => {
+      const mass = protonatedMass('PEPTIDESPECTRA' + name);
+      return { name, mass, frequency: frequencyForMz(mass), color: name === 'Q' ? '#694d9b' : '#9b5626' };
+    });
+    const massGap = ions[1].mass - ions[0].mass;
+    const frequencyGap = ions[0].frequency - ions[1].frequency;
+    const carrier = (ions[0].frequency + ions[1].frequency) / 2;
+    const referenceDuration = 0.25;
+    const maxDuration = 3;
+    const range = element('duration');
+    const overlay = element('overlay');
+    const trace = element('trace');
+    const currentTrace = element('current-trace');
+    const traceDescription = element('trace-description');
+    const zoomDescription = element('zoom-description');
+    const spectrum = element('spectrum');
+    const axialOnly = element('axial-only');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const stageCopy = {
+      inject: 'The C-trap gathers ions and sends a short pulse into the analyzer. The ions enter to one side of the centre and with sideways speed, so they can circle the spindle.',
+      motion: 'The electric field holds the ions in orbit and pulls them back toward the centre along the spindle. Watch each packet move left and right while it circles. The higher-m/z packet moves back and forth more slowly.',
+      detect: 'As ion packets move along the spindle, they induce a tiny alternating current. The detector compares the two halves of the outer electrode. Both packets contribute to that recording.'
+    };
+    let duration = Number(range.value);
+    let zoomTime = 0;
+    let spectrumAxis = 'mass';
+    let stage = 'motion';
+    let playStart = null;
+    let elapsed = 0;
+    let animationFrame = 0;
+    const injectionDuration = 1.65;
+    const injectionRun = 5.0;
+    const packets = [
+      { name: 'q', amplitude: 78, axialSpeed: 2.6, radialSize: 38, depthSize: 11, guideY: 72 },
+      { name: 'k', amplitude: 68, axialSpeed: 2.24, radialSize: 46, depthSize: 13, guideY: 86 }
+    ];
+    const injectionGuide = element('injection-guide');
+    const injectionState = element('injection-state');
+
+    const fixed = (number, digits) => number.toLocaleString('en-US', {
+      useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits
+    });
+    element('frequency-gap').textContent = fixed(frequencyGap, 3) + ' Hz';
+    element('carrier-note').textContent = `The current oscillates near ${fixed(carrier / 1000, 1)} kHz. Its amplitude rises and falls about ${fixed(frequencyGap, 2)} times per second.`;
+    for (const ion of ions) element('mass-' + ion.name.toLowerCase()).textContent = fixed(ion.mass, 6);
+
+    function svgNode(parent, name, attributes, content) {
+      const node = document.createElementNS(svgNS, name);
+      for (const [attribute, value] of Object.entries(attributes)) node.setAttribute(attribute, value);
+      if (content !== undefined) node.textContent = content;
+      parent.append(node);
+      return node;
+    }
+
+    function graph(root, height, xMin, xMax, yMin, yMax, xTitle, xTicks, yTicks, formatX, formatY, top = 15) {
+      const width = Math.round(root.getBoundingClientRect().width);
+      if (width < 80) return null;
+      const left = 40;
+      const right = width - 18;
+      const bottom = height - 35;
+      const x = value => left + (right - left) * (value - xMin) / (xMax - xMin);
+      const y = value => bottom - (bottom - top) * (value - yMin) / (yMax - yMin);
+      root.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      root.setAttribute('height', height);
+      root.replaceChildren();
+      const clipId = root.id + '-clip';
+      const clip = svgNode(svgNode(root, 'defs', {}), 'clipPath', { id: clipId });
+      svgNode(clip, 'rect', { x: left, y: top, width: right - left, height: bottom - top });
+      const backdrop = svgNode(root, 'g', {});
+      const line = (x1, y1, x2, y2, stroke) => svgNode(root, 'line', { x1, y1, x2, y2, stroke });
+      for (const tick of xTicks) {
+        line(x(tick), top, x(tick), bottom, '#e8eeea');
+        svgNode(root, 'text', { x: x(tick), y: bottom + 16, 'text-anchor': 'middle', class: 'axis-label' }, formatX(tick));
+      }
+      for (const tick of yTicks) {
+        line(left, y(tick), right, y(tick), tick === 0 ? '#b5c4ba' : '#e8eeea');
+        svgNode(root, 'text', { x: left - 7, y: y(tick) + 4, 'text-anchor': 'end', class: 'axis-label' }, formatY(tick));
+      }
+      line(left, top, left, bottom, '#a6b7ac');
+      line(left, bottom, right, bottom, '#a6b7ac');
+      svgNode(root, 'text', { x: (left + right) / 2, y: height - 3, 'text-anchor': 'middle' }, xTitle);
+      const data = svgNode(root, 'g', { 'clip-path': `url(#${clipId})` });
+      return { x, y, width, top, bottom, backdrop, data };
+    }
+
+    function pathData(start, end, count, x, y, value) {
+      let path = '';
+      for (let index = 0; index <= count; index++) {
+        const at = start + (end - start) * index / count;
+        path += `${index ? 'L' : 'M'}${x(at).toFixed(2)} ${y(value(at)).toFixed(2)}`;
+      }
+      return path;
+    }
+
+    function drawTrace() {
+      const half = maxDuration / 2;
+      const grid = graph(trace, 132, -half, half, 0, 1.12, 'Time from record midpoint (s)',
+        [-1, -0.5, 0, 0.5, 1], [0, 0.5, 1], String, String);
+      if (!grid) return;
+      const { x, y, top, bottom, backdrop, data } = grid;
+      const windowEdge = duration / 2;
+      const amplitude = time => Math.abs(Math.cos(Math.PI * frequencyGap * time));
+      svgNode(backdrop, 'rect', {
+        x: x(-windowEdge), y: top, width: x(windowEdge) - x(-windowEdge), height: bottom - top, fill: '#eaf4ee'
+      });
+      svgNode(data, 'path', {
+        d: pathData(-half, half, 640, x, y, amplitude), fill: 'none', stroke: '#9baaa1', 'stroke-dasharray': '3 4'
+      });
+      svgNode(data, 'path', {
+        d: pathData(-windowEdge, windowEdge, 640, x, y, amplitude), fill: 'none', stroke: '#257a4a', 'stroke-width': 2.2
+      });
+      svgNode(trace, 'line', {
+        x1: x(zoomTime), x2: x(zoomTime), y1: top, y2: bottom, stroke: '#53635b', 'stroke-dasharray': '3 3'
+      });
+      svgNode(trace, 'circle', { cx: x(zoomTime), cy: y(amplitude(zoomTime)), r: 4, fill: '#fff', stroke: '#184c36', 'stroke-width': 1.8 });
+      traceDescription.textContent = `Green marks the ${fixed(duration, 2)} s recording. The dot marks the moment shown in the zoom.`;
+
+      const zoom = graph(currentTrace, 132, -9, 9, -1.12, 1.12, 'Time around marked point (µs)',
+        [-8, -4, 0, 4, 8], [-1, 0, 1], String, String);
+      if (!zoom) return;
+      const contribution = (ion, microseconds) => {
+        const time = zoomTime + microseconds / 1e6;
+        return Math.cos(2 * Math.PI * ion.frequency * time) / ions.length;
+      };
+      for (const ion of [...ions].reverse()) {
+        const path = svgNode(zoom.data, 'path', {
+          d: pathData(-9, 9, 360, zoom.x, zoom.y, time => contribution(ion, time)), fill: 'none',
+          stroke: ion.color, 'stroke-width': 1.2, opacity: .75
+        });
+        if (ion.name === 'Q') path.setAttribute('stroke-dasharray', '4 3');
+      }
+      const detectorCurrent = time => ions.reduce((sum, ion) => sum + contribution(ion, time), 0);
+      const inRecord = zoomTime <= windowEdge;
+      svgNode(zoom.data, 'path', {
+        d: pathData(-9, 9, 360, zoom.x, zoom.y, detectorCurrent), fill: 'none',
+        stroke: '#257a4a', 'stroke-width': 2.2, class: 'current-sum', opacity: inRecord ? 1 : .6
+      });
+      if (zoomTime === 0) {
+        zoomDescription.textContent = 'At the record midpoint, the signals reinforce.';
+      } else {
+        const location = inRecord ? '' : ' (outside this recording)';
+        zoomDescription.textContent = `At ${fixed(zoomTime, 3)} s after the midpoint${location}, the signals nearly cancel.`;
+      }
+    }
+
+    function sinc(value) {
+      return Math.abs(value) < 1e-10 ? 1 : Math.sin(Math.PI * value) / (Math.PI * value);
+    }
+
+    // Fourier transform of a centred Hann window, normalized to one at zero offset.
+    function hannResponse(offset) {
+      return sinc(offset) + 0.5 * (sinc(offset - 1) + sinc(offset + 1));
+    }
+
+    function magnitude(frequency, seconds) {
+      return Math.abs(ions.reduce((sum, ion) => sum + hannResponse(seconds * (frequency - ion.frequency)), 0));
+    }
+
+    function inspectProfile(seconds) {
+      const midpoint = magnitude(carrier, seconds);
+      let peak = midpoint;
+      // The equal-amplitude, centred example is symmetric about the carrier.
+      for (let index = 1; index <= 480; index++) {
+        peak = Math.max(peak, magnitude(carrier + frequencyGap * index / 480, seconds));
+      }
+      return { peak, valley: 1 - midpoint / peak };
+    }
+
+    const referencePeak = inspectProfile(referenceDuration).peak;
+
+    function drawSpectrum() {
+      const massAxis = spectrumAxis === 'mass';
+      const compact = spectrum.getBoundingClientRect().width < 450;
+      const current = inspectProfile(duration);
+      const fromAxis = massAxis ? frequencyForMz : value => value + Math.floor(carrier);
+      const toAxis = massAxis ? mzForFrequency : f => f - Math.floor(carrier);
+      const min = massAxis ? 1672.605 : -14;
+      const max = massAxis ? 1672.925 : 14;
+      const ticks = massAxis
+        ? (compact ? [1672.64, 1672.72, 1672.80, 1672.88] : [1672.64, 1672.68, 1672.72, 1672.76, 1672.80, 1672.84, 1672.88])
+        : [-12, -6, 0, 6, 12];
+      const grid = graph(spectrum, compact ? 210 : 250, min, max, 0, 1.05,
+        massAxis ? 'm/z' : 'Axial oscillation frequency (Hz)', ticks, [0, 0.5, 1],
+        value => massAxis ? fixed(value, 2) : String(fromAxis(value)), value => String(Math.round(100 * value)) + '%', 23);
+      if (!grid) return;
+      const { x, y, top, bottom, data } = grid;
+
+      if (overlay.checked && duration !== referenceDuration) {
+        svgNode(data, 'path', {
+          d: pathData(min, max, 620, x, y, value => magnitude(fromAxis(value), referenceDuration) / referencePeak),
+          fill: 'none', stroke: '#73847c', 'stroke-width': 1.6, 'stroke-dasharray': '6 4'
+        });
+      }
+      for (const ion of ions) {
+        const position = x(toAxis(ion.frequency));
+        svgNode(data, 'line', {
+          x1: position, x2: position, y1: top, y2: bottom, stroke: ion.color, 'stroke-dasharray': '2 4', opacity: 0.75
+        });
+        svgNode(spectrum, 'text', {
+          x: position, y: top - 6, 'text-anchor': 'middle', class: 'peak-label', style: 'fill:' + ion.color
+        }, ion.name);
+      }
+      svgNode(data, 'path', {
+        d: pathData(min, max, 720, x, y, value => magnitude(fromAxis(value), duration) / current.peak),
+        fill: 'none', stroke: '#257a4a', 'stroke-width': 2.3, 'stroke-linejoin': 'round'
+      });
+
+      const state = current.valley < 0.005 ? 'One merged peak' : current.valley < 0.18
+        ? 'Two peaks with a shallow dip' : 'Two peaks resolved';
+      const status = element('spectrum-status');
+      const name = document.createElement('strong');
+      name.textContent = state;
+      status.replaceChildren(name, ` · Exact positions ${fixed(1000 * massGap, 3)} mDa apart`);
+      spectrum.setAttribute('aria-label', `${state} at ${fixed(duration, 2)} seconds. Exact ion positions are marked Q and K. The horizontal axis is ${massAxis ? 'mass-to-charge ratio' : 'axial oscillation frequency'}.`);
+    }
+
+    function updateDuration(value) {
+      duration = Number(value);
+      const widthHz = 2 / duration;
+      const widthMass = mzForFrequency(carrier - widthHz / 2) - mzForFrequency(carrier + widthHz / 2);
+      range.value = duration;
+      range.setAttribute('aria-valuetext', fixed(duration, 2) + ' seconds');
+      element('duration-value').textContent = fixed(duration, 2) + ' s';
+      element('width').textContent = fixed(widthHz, 2) + ' Hz';
+      element('resolving-power').textContent = Math.round(mzForFrequency(carrier) / widthMass).toLocaleString('en-US');
+      for (const button of document.querySelectorAll('[data-duration]')) {
+        button.setAttribute('aria-pressed', Number(button.dataset.duration) === duration);
+      }
+      drawTrace();
+      drawSpectrum();
+    }
+
+    function drawPackets(seconds) {
+      const incoming = stage === 'inject' && seconds < injectionDuration;
+      const trappedTime = stage === 'inject' ? Math.max(seconds - injectionDuration, 0) : seconds;
+      const axialView = stage !== 'inject' && axialOnly.checked;
+      let axialDisplacement = 0;
+      for (const packet of packets) {
+        const axialOffset = -packet.amplitude * Math.cos(packet.axialSpeed * trappedTime);
+        axialDisplacement += axialOffset;
+        const azimuth = 3.8 * trappedTime - Math.PI / 2;
+        const depth = Math.cos(azimuth);
+        const ring = element(packet.name + '-ring');
+        ring.setAttribute('cx', 170 + axialOffset);
+        ring.setAttribute('visibility', incoming || axialView ? 'hidden' : 'visible');
+        const rear = !incoming && !axialView && depth < 0;
+        const frontMarker = element(packet.name + '-front');
+        const rearMarker = element(packet.name + '-behind');
+        frontMarker.setAttribute('visibility', rear ? 'hidden' : 'visible');
+        rearMarker.setAttribute('visibility', rear ? 'visible' : 'hidden');
+        let x = 170 + axialOffset;
+        let y = packet.guideY;
+        if (incoming) {
+          // Eased projection of the off-centre injection pulse into the trap.
+          const fraction = seconds / injectionDuration;
+          x = 23 + (x - 23) * fraction ** 0.8;
+          y = 22 + (113 - packet.radialSize - 22) * fraction ** 1.3;
+        } else if (!axialView) {
+          x += packet.depthSize * depth;
+          y = 113 + packet.radialSize * Math.sin(azimuth);
+        }
+        const visibleMarker = rear ? rearMarker : frontMarker;
+        visibleMarker.setAttribute('transform', `translate(${x} ${y})`);
+      }
+      const pickup = stage === 'detect' ? axialDisplacement / 146 : 0;
+      // The highlighted half follows induced charge as the packets move axially.
+      element('left-plate').setAttribute('fill', pickup < -0.15 ? '#a0cdb2' : '#dce6e0');
+      element('right-plate').setAttribute('fill', pickup > 0.15 ? '#a0cdb2' : '#dce6e0');
+      const label = stage === 'inject' ? (incoming ? 'Injecting' : 'Trapped') : '';
+      if (injectionState.textContent !== label) injectionState.textContent = label;
+    }
+
+    const playButton = element('play');
+    function stopMotion() {
+      cancelAnimationFrame(animationFrame);
+      playStart = null;
+      playButton.setAttribute('aria-pressed', 'false');
+      playButton.textContent = stage === 'inject' && elapsed >= injectionRun ? 'Replay motion' : 'Play motion';
+    }
+
+    function animate(now) {
+      if (playStart === null) playStart = now - elapsed * 1000;
+      elapsed = (now - playStart) / 1000;
+      if (stage === 'inject' && elapsed >= injectionRun) {
+        elapsed = injectionRun;
+        drawPackets(elapsed);
+        stopMotion();
+        return;
+      }
+      drawPackets(elapsed);
+      animationFrame = requestAnimationFrame(animate);
+    }
+
+    function selectStage(value) {
+      stage = value;
+      elapsed = 0;
+      stopMotion();
+      injectionGuide.setAttribute('visibility', stage === 'inject' ? 'visible' : 'hidden');
+      element('axial-control').hidden = stage === 'inject';
+      element('cutaway-caption').textContent = stage === 'detect'
+        ? 'Green shows which half has more induced charge'
+        : 'Cutaway · motion slowed and exaggerated';
+      for (const button of document.querySelectorAll('[data-stage]')) {
+        button.setAttribute('aria-pressed', button.dataset.stage === stage);
+      }
+      element('stage-copy').textContent = stageCopy[stage];
+      drawPackets(elapsed);
+    }
+
+    range.addEventListener('input', () => updateDuration(range.value));
+    overlay.addEventListener('change', drawSpectrum);
+    axialOnly.addEventListener('change', () => drawPackets(elapsed));
+    document.querySelectorAll('[data-duration]').forEach(button => {
+      button.addEventListener('click', () => updateDuration(button.dataset.duration));
+    });
+    document.querySelectorAll('[data-zoom]').forEach(button => {
+      button.addEventListener('click', () => {
+        zoomTime = button.dataset.zoom === 'add' ? 0 : 0.5 / frequencyGap;
+        document.querySelectorAll('[data-zoom]').forEach(option => option.setAttribute('aria-pressed', option === button));
+        drawTrace();
+      });
+    });
+    document.querySelectorAll('[data-axis]').forEach(button => {
+      button.addEventListener('click', () => {
+        spectrumAxis = button.dataset.axis;
+        document.querySelectorAll('[data-axis]').forEach(option => option.setAttribute('aria-pressed', option === button));
+        drawSpectrum();
+      });
+    });
+    document.querySelectorAll('[data-stage]').forEach(button => {
+      button.addEventListener('click', () => selectStage(button.dataset.stage));
+    });
+    playButton.addEventListener('click', () => {
+      if (playButton.getAttribute('aria-pressed') === 'true') {
+        stopMotion();
+        return;
+      }
+      if (stage === 'inject' && elapsed >= injectionRun) {
+        elapsed = 0;
+        drawPackets(elapsed);
+      }
+      playButton.setAttribute('aria-pressed', 'true');
+      playButton.textContent = 'Pause motion';
+      animationFrame = requestAnimationFrame(animate);
+    });
+    const chartResize = new ResizeObserver(() => {
+      drawTrace();
+      drawSpectrum();
+    });
+    chartResize.observe(document.querySelector('.charts'));
+    selectStage(stage);
+    updateDuration(duration);
+  </script>
+</body>
+</html>
