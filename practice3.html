@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CHEM4400H practice questions and worked answers for Lectures 17–23.">
+<meta name="theme-color" content="#ffffff">
+<title>The Rest of the Semester’s Content | CHEM4400H</title>
+<style>
+  :root{color-scheme:light;--ink:#1d1d1f;--muted:#595963;--blue:#004d94;--navy:#122743;--red:#b51d38;--line:#d9dce1;--paper:#f5f5f7;--white:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--white);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .wrap{width:min(1000px,calc(100% - 48px));margin:auto}
+  header{padding:64px 0 42px;border-bottom:1px solid var(--line)}
+  .course{margin:0 0 16px;color:var(--red);font-size:.88rem;font-weight:650;letter-spacing:.06em}
+  h1{max-width:780px;margin:0;color:var(--navy);font-size:clamp(2.5rem,6.7vw,5rem);font-weight:680;line-height:1.01;letter-spacing:-.064em}
+  h2{margin:0;color:var(--navy);font-size:clamp(1.65rem,4vw,2.6rem);line-height:1.1;letter-spacing:-.035em}
+  h3{font-size:1.14rem;line-height:1.34;margin:0;color:var(--ink);font-weight:650}
+  main{padding:32px 0 66px}
+  .progress{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:0 0 17px;color:var(--muted);font-size:.9rem}
+  button,textarea,input{font:inherit}
+  .reset{padding:6px 11px;border:1px solid var(--line);border-radius:24px;background:white;color:var(--blue);cursor:pointer;white-space:nowrap}
+  .lesson{padding-top:42px}
+  .lesson-label{margin:0 0 5px;font-size:.87rem;color:var(--red);font-weight:650}
+  .recap{margin:12px 0 18px;color:var(--muted);max-width:77ch}
+  .question{margin:0 0 12px;padding:23px 24px;background:var(--paper);border-radius:20px}
+  .q-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,30%);gap:18px;align-items:start}
+  .q-top.no-ref{grid-template-columns:minmax(0,1fr)}
+  .ref{margin:0;padding:7px 12px;border-left:2px solid var(--red);color:var(--navy);background:var(--white);font-size:.9rem;overflow-wrap:anywhere}
+  .q-number{color:var(--red);margin-right:.38em;font-variant-numeric:tabular-nums}
+  .prompt{margin:9px 0 0;max-width:73ch}
+  fieldset{min-inline-size:0;border:0;padding:0;margin:15px 0 0;display:grid;gap:7px}
+  .option{display:flex;align-items:flex-start;gap:9px;padding:8px 12px;background:var(--white);border:1px solid var(--line);border-radius:11px;cursor:pointer}
+  .option:hover,.option:has(:checked){border-color:var(--blue)}
+  .option input{accent-color:var(--blue);margin:.41em 0 0;flex-shrink:0}
+  .option.correct{border-color:var(--blue);background:#e9f3ff}
+  .option.incorrect{border-color:var(--red);background:#fff0f2}
+  .feedback{margin-left:auto;font-size:.82rem;font-weight:650;color:var(--navy);align-self:center;text-align:right}
+  textarea{display:block;width:100%;min-height:3.4rem;resize:vertical;margin:14px 0 0;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--white);color:var(--ink)}
+  details{margin-top:13px}
+  summary{width:fit-content;list-style:none;cursor:pointer;padding:7px 15px;background:var(--blue);color:var(--white);border-radius:24px;font-size:.9rem;font-weight:600}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{background:var(--navy)}
+  summary .open,details[open] summary .closed{display:none}
+  details[open] summary .open{display:inline}
+  .answer{max-width:78ch;margin:12px 0 0;padding:11px 14px;border-left:2px solid var(--blue);background:var(--white);border-radius:0 10px 10px 0}
+  .answer p{margin:0}
+  .answer p+p{margin-top:7px}
+  a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+  .skip{position:absolute;top:8px;left:8px;padding:8px;background:white;color:var(--blue);transform:translateY(-160%)}
+  .skip:focus{transform:none}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  figure{margin:15px 0 0;width:min(500px,100%);border:1px solid var(--line);background:white;border-radius:12px;padding:10px 12px;color:var(--navy)}
+  figure svg{display:block;width:100%;height:auto}
+  figcaption{margin:4px 0 0;color:var(--muted);font-size:.85rem}
+  footer{padding:18px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+  footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .habs-logo{display:block;flex:none;width:32px;height:auto;margin-left:auto}
+  @media(max-width:620px){.wrap{width:calc(100% - 32px)}header{padding:43px 0 31px}.question{padding:18px 16px;border-radius:16px}.q-top{grid-template-columns:1fr;gap:10px}.ref{max-width:100%}.progress{gap:9px}}
+  @media print{header{padding:12px 0}.wrap{width:100%}main{padding:0}.question{break-inside:avoid;background:white;border:1px solid var(--line)}.progress,summary,.skip,textarea{display:none}.lesson{padding-top:18px}details:not([open]) .answer{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#practice">Skip to questions</a>
+<header><div class="wrap"><p class="course">CHEM4400H</p><h1>The Rest of the Semester’s Content</h1></div></header>
+<main class="wrap" id="practice">
+  <div class="progress"><span id="progress" role="status"></span><button class="reset" type="button">Reset practice</button></div>
+  <div id="lessons"></div>
+  <noscript><p>Enable JavaScript to load the questions and answer controls.</p></noscript>
+</main>
+<footer><div class="wrap">
+  <span>Educational design and development by <strong>PolygonCyber</strong>.</span>
+  <!-- NHL Montréal Canadiens logo, cropped to remove outer whitespace. -->
+  <svg class="habs-logo" xmlns="http://www.w3.org/2000/svg" viewBox="146 90 668 460" width="32" height="22" role="img" aria-label="Montréal Canadiens logo">
+    <path fill="#001e62" d="M704.027 499.785c-7.279 0-13.188 5.901-13.188 13.184 0 7.276 5.91 13.185 13.188 13.185s13.18-5.909 13.18-13.184c0-7.284-5.9-13.185-13.18-13.185m0 23.54a10.35 10.35 0 0 1-10.355-10.355 10.34 10.34 0 0 1 10.355-10.349c5.722 0 10.354 4.626 10.354 10.35s-4.632 10.354-10.354 10.354m5.418-13.412a4.46 4.46 0 0 0-1.312-3.16 4.45 4.45 0 0 0-3.162-1.307h-6.352v15.05h2.823v-6.112h2.026l2.854 6.112h3.123l-2.98-6.373a4.475 4.475 0 0 0 2.98-4.21m-4.474 1.645h-3.529v-3.293h3.528c.908 0 1.651.738 1.651 1.65a1.65 1.65 0 0 1-1.65 1.643"/>
+    <path fill="#fff" d="m735.909 316.95 47.027-49.403-26.711-123.138-118.804-35.277-10.685 9.905C587.007 107.181 515.554 94.916 467.823 95c-176.827.308-315.761 98.634-316.298 223.838 0 107.124 92.394 226.164 317.808 226.164 178.606 0 339.142-118.903 339.142-118.903z"/>
+    <path fill="#001e62" d="m720.21 315.583 49.303-51.796-23.778-109.655-105.086-31.195-10.772 9.984c-35.472-11.704-111.303-25.694-162.042-25.605-172.45.3-303.493 94.893-303.997 211.582-.522 122.321 118.118 213.782 305.493 213.782 131.121 0 265.461-69.986 322.232-109.773l-71.354-107.325z"/>
+    <path fill="#fff" d="M488.721 357.083H460.07v24.292l28.651-.033zm174.272-32.282c-22.265-19.607-54.687-40.145-95.737-50.128V365.6c30.982-8.566 64.975-23.107 95.737-40.799zm-282.911 44.363v-98.548c-28.459 8.228-60.352 24.334-60.352 49.84 0 17.46 26.954 38.533 60.352 48.708m80.632-86.66h27.845v-23.079l-27.845-1.132z"/>
+    <path fill="#fff" d="M701.765 326.998s-74.42 50.78-156.464 66.105V248.927c89.088 11.208 141.858 69.454 141.858 69.454l59.361-61.358-19.063-86.06-81.116-23.722-10.288 11.216c-32.915-12.864-100.822-29.53-176.107-29.53-150.724 0-273.811 85.397-274.032 190.788-.218 102.64 104.256 191.494 272.892 191.494 155.792 0 268.24-74.213 303.457-94.105zM444.647 299.84v-59.055c20.61-1.035 43.481.038 59.66 1.97v57.086zm59.66 39.055v59.465c-16.779 2-42.364 2.494-59.66 1.216v-60.68zM401.83 244.216v151.291c-24.835 0-104.099-29.145-104.099-75.057 0-56.756 80.997-72.428 104.099-76.234"/>
+    <path fill="#a6192e" d="M697.42 348.327c-97.381 57.184-162.188 68.285-241.255 67.544-111.13-1.048-174.417-45.509-174.417-98.462 0-47.74 58.055-93.24 176.659-93.24 79.796 0 176.023 21.383 227.411 72.036l42.789-43.607-14.611-69.209-63.091-18.435-11.454 12.945c-34.578-13.862-93.023-33.026-182.928-33.026-135.652 0-254.616 78.353-254.616 173.207 0 99.088 103.585 176.785 250.603 176.785 149.1 0 236.618-56.209 287.167-82.726l-42.258-63.813z"/>
+  </svg>
+</div></footer>
+<script>
+const structures = `<figure><svg viewBox="0 0 430 133" role="img" aria-labelledby="compound-title">
+  <title id="compound-title">Structures of toluene and 1,3,5-cycloheptatriene</title>
+  <g stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 57 98 26 134 26 152 57 134 88 98 88Z M152 57h26 M103 33h26 M143 58l-13 23 M102 81 89 58"/>
+    <path d="M276 26 313 26 337 52 330 83 294 98 262 83 252 52Z M279 33h31 M330 55l-6 22 M294 91l-26-12"/>
+  </g><g fill="currentColor" font-family="sans-serif" font-size="14" text-anchor="middle">
+    <text x="196" y="62">CH₃</text><text x="117" y="122">Toluene</text><text x="294" y="122">1,3,5-Cycloheptatriene</text>
+  </g></svg><figcaption>Both structures have the formula C₇H₈.</figcaption></figure>`;
+
+const tripleQuad = `<figure><svg viewBox="0 0 430 90" role="img" aria-labelledby="quad-title">
+  <title id="quad-title">Ions pass in order through Q1, the q2 collision cell, and Q3</title>
+  <g fill="#f5f5f7" stroke="currentColor" stroke-width="1.5">
+    <rect x="10" y="11" width="116" height="64" rx="12"/><rect x="157" y="11" width="116" height="64" rx="12"/><rect x="304" y="11" width="116" height="64" rx="12"/>
+    <path d="M126 43h28m-6-5 6 5-6 5M273 43h28m-6-5 6 5-6 5" fill="none"/>
+  </g><g fill="currentColor" font-family="sans-serif" text-anchor="middle">
+    <text x="68" y="38" font-size="16" font-weight="700">Q1</text><text x="68" y="57" font-size="12">Precursor filter</text>
+    <text x="215" y="38" font-size="16" font-weight="700">q2</text><text x="215" y="57" font-size="12">Collision cell</text>
+    <text x="362" y="38" font-size="16" font-weight="700">Q3</text><text x="362" y="57" font-size="12">Product filter</text>
+  </g></svg></figure>`;
+
+const lessons = [
+  {
+    n: 17, title: 'Quadrupole mass filters',
+    recap: 'Four rods create alternating transverse focusing. The DC and RF settings determine which ions stay bounded in both directions and reach the detector.',
+    questions: [
+      {title:'What makes an ion pass?', prompt:'Which condition allows an ion to reach the end of a quadrupole operated as a mass filter?', options:['Its motion is bounded in x and y.','Its motion is bounded only in the focusing plane at injection.','Its kinetic energy matches the RF amplitude.','It stays at the exact centre of the rod assembly.'], key:0, answer:'An ion can oscillate around the centre and still pass. Its displacement has to stay bounded in both transverse planes.'},
+      {title:'Resolution versus signal', prompt:'At fixed geometry and RF frequency, what usually happens when the U/V ratio moves the scan line closer to the apex of Region I?', ref:'a/q = 2U/V', options:['Wider mass window and higher transmission','Narrower mass window and lower transmission','Narrower mass window and higher transmission','Only the ion speed changes'], key:1, answer:'A line near the apex cuts a narrower part of the stable region. That improves resolving power at the cost of transmission.'},
+      {title:'The RF-only cutoff', prompt:'At the same RF amplitude and frequency, compare q for ions at m/z 120 and 360. Why can the lighter ion be rejected in RF-only mode?', ref:'q ∝ V/(m/z)<br>RF-only boundary ≈ 0.91', answer:'q<sub>120</sub>/q<sub>360</sub> = 360/120 = <strong>3</strong>. The lighter ion can exceed the RF-only stability boundary, even while the heavier ion remains stable.'},
+      {title:'Two stability diagrams', prompt:'How does changing only the ion’s m/z look in the universal a–q diagram and in the U–V diagram? Keep the instrument settings fixed.', ref:'a ∝ U/(m/z)<br>q ∝ V/(m/z)', answer:'In a–q space, the stability boundary stays fixed and the ion point moves along the same line. In U–V space, the voltage setting stays fixed and each m/z has its own scaled stability region. A higher m/z scales that region outward.'}
+    ]
+  },
+  {
+    n: 18, title: 'Quadrupole ion traps',
+    recap: 'A 3D trap stores ions in a ring-and-end-cap field. It can isolate, activate and analyze ions in the same volume at different times.',
+    questions: [
+      {title:'Which ion leaves first?', prompt:'During an upward RF ramp in an RF-only boundary-ejection scan, which ion reaches the axial instability boundary first?', ref:'q<sub>z</sub> ∝ V/(m/z)<br>Boundary ≈ 0.908', options:['m/z 600','m/z 350','m/z 175','The three ions reach it together.'], key:2, answer:'At a given RF amplitude, m/z 175 has the highest q<sub>z</sub>. It needs the smallest amplitude to reach the boundary.'},
+      {title:'What helium does in the trap', prompt:'Why is helium useful during both ion storage and resonance-excitation CID?', options:['It supplies electrons for every ionization step.','It increases cyclotron frequency.','It cancels the RF field.','Gentle collisions cool the cloud. After excitation, collisions can activate the precursor.'], key:3, answer:'During storage, collisions damp motion and concentrate the cloud. A resonantly driven precursor gains kinetic energy, which collisions can convert to internal energy and lead to fragmentation.'},
+      {title:'Show that one product forms another', prompt:'MS² of m/z 560 gives m/z 410 and 305. Describe how to test whether the 410 ion can produce 305.', answer:'Isolate the 410 product, activate it again and scan its products in <strong>MS³</strong>. A 305 signal in that spectrum supports the 410 → 305 pathway.'},
+      {title:'Boundary versus resonant ejection', prompt:'How does boundary ejection differ from resonant ejection? How can a tailored waveform help isolate a precursor?', answer:'Boundary ejection raises trapping RF until an ion becomes axially unstable. Resonant ejection uses auxiliary AC to drive an ion at its secular frequency. A tailored isolation waveform ejects unwanted ions while sparing the target’s frequency.'}
+    ]
+  },
+  {
+    n: 19, title: 'FT-ICR',
+    recap: 'In a magnetic field, ions of different m/z orbit at different cyclotron frequencies. The detector records an image-current transient and a Fourier transform separates its frequencies.',
+    questions: [
+      {title:'Compare two cyclotron frequencies', prompt:'In the same magnetic field, what is f<sub>c</sub>(m/z 300) divided by f<sub>c</sub>(m/z 600) in the ideal model?', ref:'f<sub>c</sub> = zeB/(2πm)<br>f<sub>c</sub> ∝ B/(m/z)', options:['0.50','1.00','2.00','4.00'], key:2, answer:'Frequency is inversely proportional to m/z, so the ratio is 600/300 = <strong>2</strong>.'},
+      {title:'Why use ultra-high vacuum?', prompt:'What usually limits the useful transient when the cell pressure increases?', options:['More collisions damp and dephase the ion packets.','A higher pressure increases the ideal cyclotron frequency.','A higher pressure helps maintain coherent ion motion.','More gas moves the same ions to higher m/z.'], key:0, answer:'Collisions shorten the time over which the ion packets maintain coherent motion. A shorter usable transient broadens the frequency peaks.'},
+      {title:'Transient length and resolving power', prompt:'Use the lecture approximation. At f<sub>c</sub> = 200 kHz, compare the frequency width and resolving power for 0.25 s and 0.50 s transients.', ref:'Δf ≈ 1/T<br>R ≈ f<sub>c</sub>T', answer:'At 0.25 s, Δf ≈ <strong>4 Hz</strong> and R ≈ <strong>50,000</strong>. At 0.50 s, Δf ≈ <strong>2 Hz</strong> and R ≈ <strong>100,000</strong>, assuming the signal remains coherent and processing is unchanged.'},
+      {title:'From stored ions to a mass peak', prompt:'What do the excitation electrodes, detection electrodes and data system each do?', answer:'The excitation field drives ions of a given m/z into coherent, larger-radius motion. The moving packets induce image current at the detection electrodes. A Fourier transform separates the summed frequencies and calibration maps them to m/z.'}
+    ]
+  },
+  {
+    n: 20, title: 'The Orbitrap',
+    recap: 'A spindle and split outer electrode form an electrostatic trap. The measured axial frequency depends on m/z and is read as a differential image current.',
+    questions: [
+      {title:'Which motion gives m/z?', prompt:'Which motion supplies the frequency used for mass analysis in an Orbitrap?', options:['Rotation around the spindle','Radial breathing','Axial oscillation along the spindle','Flight from source to inlet'], key:2, answer:'The split outer electrode reads the axial oscillation as a differential image current.'},
+      {title:'Frequency scaling', prompt:'At fixed field curvature, an ion at m/z 250 has axial frequency f. What frequency do you expect at m/z 1000?', ref:'f<sub>z</sub> ∝ 1/√(m/z)', options:['f/4','f/2','2f','4f'], key:1, answer:'The m/z is four times larger. The square-root dependence gives <strong>f/2</strong>.'},
+      {title:'From the C-trap to axial motion', prompt:'What does the C-trap do before injection? Why are tangential and off-equator entry useful?', answer:'The C-trap accumulates, cools and compresses ions, then ejects a short packet. Tangential entry starts rotation around the spindle. Entry away from the equator starts the axial oscillation.'},
+      {title:'Orbitrap or FT-ICR?', prompt:'Name one shared signal-processing step and one difference in how the two instruments encode m/z.', ref:'Orbitrap: f<sub>z</sub> ∝ (m/z)<sup>−1/2</sup><br>FT-ICR: f<sub>c</sub> ∝ (m/z)<sup>−1</sup> at fixed B', answer:'Both Fourier-transform an image-current transient and calibrate frequency to m/z. The Orbitrap uses axial oscillation in an electrostatic field. FT-ICR uses cyclotron motion in a magnetic field.'}
+    ]
+  },
+  {
+    n: 21, title: 'Detectors and tandem MS',
+    recap: 'Match the detector to the signal you need to measure. In a triple quadrupole, Q1 selects precursors, q2 induces fragmentation and Q3 analyzes products.',
+    questions: [
+      {title:'Reading direct ion current', prompt:'Which detector directly collects arriving ion charge without an internal amplification cascade?', options:['Electron multiplier','Microchannel plate','Scintillator with a photomultiplier','Faraday cup'], key:3, answer:'The Faraday cup collects charge and an electrometer measures the current. An electron multiplier or microchannel plate uses secondary-electron amplification.'},
+      {title:'Find all precursors to one product', prompt:'Which Q1 and Q3 settings find precursors that form product m/z 149?', options:['Fix Q1 at 149 and scan Q3.','Scan Q1 and fix Q3 at 149.','Fix Q1 and Q3 at 149.','Scan both filters with a 149-unit offset.'], key:1, answer:'This is a <strong>precursor-ion scan</strong>. Q1 tries different precursors, q2 fragments them and Q3 passes only m/z 149.'},
+      {title:'Dead time at high count rates', prompt:'With true rate r = 2.0 × 10⁷ s⁻¹ and dead time τ = 20 ns, estimate the recorded rate and the percentage of events missed.', ref:'r<sub>obs</sub> = r/(1 + rτ)', answer:'rτ = 0.40. The recorded rate is 2.0 × 10⁷/1.40 ≈ <strong>1.43 × 10⁷ s⁻¹</strong>. About 71.4% are recorded, so <strong>28.6%</strong> are missed.'},
+      {title:'From product scan to transition', prompt:'A precursor at m/z 412 gives products at 253 and 196. Give Q1/q2/Q3 settings to first find both products and then monitor 412 → 253 over an LC run.', figure:tripleQuad, answer:'<strong>Product-ion scan:</strong> fix Q1 at 412, use collision gas and activation in q2, and scan Q3. <strong>SRM:</strong> keep Q1 at 412 and Q3 at 253 with q2 still activating the precursor.'},
+      {title:'Look for a shared neutral loss', prompt:'Several singly charged precursors may lose a neutral of mass 44 Da. Describe the Q1 and Q3 settings for a neutral-loss scan.', ref:'Q3 m/z = Q1 m/z − 44', answer:'Scan Q1 and Q3 together with Q3 set 44 m/z units lower at each point. Activate the ions in q2. The signal marks the precursors that yield a product at that offset.'},
+      {title:'Sampling a detector signal', prompt:'A transient contains a useful component at 12 kHz. A digitizer runs at 18 kSa/s. What problem can occur, and how would you prevent it?', ref:'f<sub>s</sub> &gt; 2 f<sub>max</sub>', answer:'18 kSa/s is below twice 12 kHz, so the signal can alias to a false lower frequency. Use a suitable sampling rate above 24 kSa/s and an anti-aliasing filter for unwanted high frequencies.'}
+    ]
+  },
+  {
+    n: 22, title: 'Quantitation and isotopes',
+    recap: 'A calibration relates response to concentration within a validated range. Isotope spacing gives charge, isotope intensities give composition clues, and a labeled standard can track shared changes in response.',
+    questions: [
+      {title:'Read an isotope envelope', prompt:'Adjacent peaks in a carbon-rich isotope envelope are about 0.334 m/z units apart. What charge magnitude fits?', ref:'Δ(m/z) ≈ 1.0034/|z|', options:['1','2','3','4'], key:2, answer:'|z| ≈ 1.0034/0.334 ≈ <strong>3</strong>. Spacing gives the magnitude. The acquisition polarity tells you the sign.'},
+      {title:'Two chlorine atoms', prompt:'Using the 3:1 approximation for the light and heavy chlorine isotopes, what M : M+2 : M+4 pattern is expected for a singly charged ion containing two chlorine atoms?', ref:'(3 + 1)² → 3² : 2(3)(1) : 1²', options:['3:1:0','3:2:1','1:2:1','9:6:1'], key:3, answer:'<strong>9:6:1.</strong> The M+2 term counts both ways to place one heavy chlorine among the two sites.'},
+      {title:'Matrix effect or extraction loss?', prompt:'Equal spikes give areas of 80,000 in neat solvent, 56,000 when spiked after extraction and 42,000 when spiked before extraction. Assume blank-corrected responses. Find suppression and extraction recovery.', ref:'Matrix response = post/neat<br>Recovery = pre/post', answer:'56,000/80,000 = 0.70, or <strong>30% suppression</strong>. 42,000/56,000 = <strong>75% recovery</strong>. The pre- and post-extraction spikes are both measured in matrix.'},
+      {title:'Calculate the original concentration', prompt:'An analyte and its labeled standard give peak areas of 36,000 and 60,000. Calibration is R = 0.050C + 0.10 (C in ng/mL). The vial is a threefold dilution, with label concentration matched to the calibrators. Find the original C.', ref:'R = area<sub>analyte</sub>/area<sub>label</sub><br>C<sub>original</sub> = DF(R − b)/s', answer:'R = 0.60. The measured vial gives (0.60 − 0.10)/0.050 = 10 ng/mL. The original sample gives <strong>30 ng/mL</strong> if the measured response is within the validated calibration range.'},
+      {title:'When the label tracks the analyte', prompt:'The analyte and label signals both drop by 40%. What happens to the area ratio? When would you add the label to help track extraction losses?', ref:'R = area<sub>analyte</sub>/area<sub>label</sub>', answer:'Each area is multiplied by 0.60, so the ratio stays the same. Add the label before extraction and check that it behaves like the analyte through sample preparation and analysis.'},
+      {title:'Standard addition in an unfamiliar matrix', prompt:'A blank-corrected standard-addition line is area = 40C<sub>added</sub> + 240, with all vials at equal final volume. Find the analyte concentration already present in the unspiked final vial. Why use this approach?', ref:'C<sub>vial</sub> = |x-intercept|', answer:'x-intercept = −240/40 = −6 ng/mL. The unspiked final vial contains <strong>6 ng/mL</strong>. Spiking the sample itself makes each measurement in the same matrix when a representative blank is unavailable.'},
+      {title:'Detected below the reporting limit', prompt:'A peak meets the method’s ID and detection criteria. Its estimated level is 1.5 ng/mL. LOD is 0.8 ng/mL and LOQ is 2.5 ng/mL. What can you report?', answer:'Report <strong>detected below LOQ</strong> according to the method. The estimated level falls outside the validated range for quantitative reporting.'}
+    ]
+  },
+  {
+    n: 23, title: 'Mass spectrometry in practice',
+    recap: 'Choose the source and acquisition for the evidence you need. Check retention, fragmentation, resolving power and quality controls before assigning an identity or reporting a concentration.',
+    questions: [
+      {title:'Start broad, then target', prompt:'You need a library search for an unknown volatile, thermally stable analyte. Later you want to monitor a known target with a validated precursor–product pair. Which sequence fits?', options:['LC–ESI SIM, then GC retention only','GC–EI full scan, then SRM with a compatible source and tandem instrument','SRM for the unknown, then total ion current for the known target','A neutral-loss scan followed by an RF-only ion guide'], key:1, answer:'Full-scan GC–EI gives a spectrum for a library search. Once the target and transition are established, SRM monitors the precursor–product pair over time.'},
+      {title:'The same two peaks, two candidates', prompt:'Toluene and 1,3,5-cycloheptatriene both give EI signals at m/z 91 and 92. Would exact mass at m/z 92 distinguish them? Give two stronger checks.', figure:structures, answer:'Both have formula C₇H₈, so the molecular ions share the same exact mass. Compare the full EI fragment pattern and the GC retention of authentic standards run under the same conditions.'},
+      {title:'A single m/z can give several LC or GC peaks', prompt:'An extracted-ion chromatogram at one m/z shows three retention peaks. What does that tell you, and how would you check which peak belongs to your target?', answer:'Several eluting species can contribute signal in the selected m/z window. Compare retention with a standard and check confirming ions or the full mass spectrum at each peak.'},
+      {title:'Read a multiply charged neutral loss', prompt:'A 2+ precursor at m/z 481 gives a 2+ product at m/z 443. What neutral mass was lost? What assumption makes the arithmetic work?', ref:'Δm = |z| × Δ(m/z)<br>Same charge on precursor and product', answer:'2 × (481 − 443) = <strong>76 Da</strong>. This uses the unchanged charge magnitude. The neutral loss narrows the possibilities, and further fragmentation evidence is needed to assign its identity.'},
+      {title:'Resolution and LC sampling', prompt:'Two ions at m/z 500 are 0.010 units apart. An LC peak is 7.2 s wide and needs about 10 scans. Choose between R = 35,000 with a 0.35 s cycle and R = 65,000 with a 0.60 s cycle.', ref:'R ≈ (m/z)/Δ(m/z)<br>Scans ≈ peak width/cycle time', answer:'The planning estimate is R = <strong>50,000</strong>. Use <strong>65,000</strong> with a 0.60 s cycle: 7.2/0.60 ≈ <strong>12 scans</strong>. Check that the actual peaks separate and still integrate reliably.'},
+      {title:'Mass error and candidate selection', prompt:'Measured m/z is 400.0060. Candidate A is 400.0000 and candidate B is 400.0070 for the observed ion form. Which fits a ±5 ppm window?', ref:'Error (ppm) = 10⁶ × (measured − calculated)/calculated', answer:'A is <strong>+15.0 ppm</strong> and B is about <strong>−2.5 ppm</strong>, so B fits the window. Check the isotope pattern, retention or product ions to build an identification.'},
+      {title:'Before releasing a concentration', prompt:'A blank injected after the top standard has a peak at the target retention time. The diluted sample response is also below the lowest validated calibrator. What should happen before a number is reported?', answer:'Investigate carryover or interference and get an acceptable blank. If the method allows, reprepare or remeasure at a smaller dilution so the measured solution is within range. If it remains below LOQ, use the method’s below-LOQ reporting rule.'}
+    ]
+  }
+];
+
+const bank = document.querySelector('#lessons');
+const progress = document.querySelector('#progress');
+let total = 0;
+
+for (const lesson of lessons) {
+  const section = document.createElement('section');
+  section.className = 'lesson';
+  section.setAttribute('aria-labelledby', `lecture-${lesson.n}`);
+  section.innerHTML = `<p class="lesson-label">Lecture ${lesson.n}</p><h2 id="lecture-${lesson.n}">${lesson.title}</h2><p class="recap">${lesson.recap}</p>`;
+  for (const question of lesson.questions) {
+    const number = ++total;
+    const article = document.createElement('article');
+    article.className = 'question';
+    article.id = `question-${number}`;
+    article.setAttribute('aria-labelledby', `title-${number}`);
+    const response = question.options
+      ? `<fieldset><legend class="sr-only">Answer choices for question ${number}</legend>${question.options.map((option, index) => `<label class="option"><input type="radio" name="q${number}" value="${index}"><span>${String.fromCharCode(65 + index)}. ${option}</span><span class="feedback"></span></label>`).join('')}</fieldset>`
+      : `<label class="sr-only" for="response-${number}">Your answer to question ${number}</label><textarea id="response-${number}" placeholder="Your answer" rows="2"></textarea>`;
+    article.innerHTML = `<div class="q-top${question.ref ? '' : ' no-ref'}"><div><h3 id="title-${number}"><span class="q-number">${number}.</span>${question.title}</h3><p class="prompt">${question.prompt}</p></div>${question.ref ? `<p class="ref" aria-label="Useful relationship">${question.ref}</p>` : ''}</div>${question.figure ?? ''}${response}<details><summary><span class="closed">Reveal answer</span><span class="open">Hide answer</span></summary><div class="answer"><p>${question.options ? `<strong>${String.fromCharCode(65 + question.key)}.</strong> ` : ''}${question.answer}</p></div></details>`;
+    const details = article.querySelector('details');
+    const markOptions = () => {
+      for (const input of article.querySelectorAll('input[type="radio"]')) {
+        const correct = details.open && Number(input.value) === question.key;
+        const incorrect = details.open && input.checked && !correct;
+        const label = input.closest('label');
+        label.classList.toggle('correct', correct);
+        label.classList.toggle('incorrect', incorrect);
+        label.querySelector('.feedback').textContent = correct ? 'Correct' : incorrect ? 'Your choice' : '';
+      }
+    };
+    details.addEventListener('toggle', () => { markOptions(); updateProgress(); });
+    article.addEventListener('change', markOptions);
+    section.append(article);
+  }
+  bank.append(section);
+}
+
+function updateProgress() {
+  const open = bank.querySelectorAll('details[open]').length;
+  progress.textContent = `${open} of ${total} answers showing`;
+}
+
+document.querySelector('.reset').addEventListener('click', () => {
+  for (const input of bank.querySelectorAll('input')) input.checked = false;
+  for (const area of bank.querySelectorAll('textarea')) area.value = '';
+  for (const details of bank.querySelectorAll('details')) details.open = false;
+  updateProgress();
+});
+updateProgress();
+</script>
+</body>
+</html>
